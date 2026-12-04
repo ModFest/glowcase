@@ -6,6 +6,8 @@ import dev.hephaestus.glowcase.block.entity.EntityDisplayBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
@@ -16,6 +18,7 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Consumer;
@@ -51,10 +54,30 @@ public class EntityDisplayBlock extends StackInteractableBlock {
 		if (!canEditGlowcase(player, pos)) return false;
 
 		ItemStack held = player.getMainHandItem();
-		if (held.is(Glowcase.ITEM_TAG) || be.matchesStack(held)) return true;
+		if (held.is(Glowcase.ITEM_TAG) || be.matchesStack(held) || be.getDisplayEntity() instanceof LivingEntity) return true;
 
 		return be.matchesStack(ItemStack.EMPTY)
 			&& (held.getItem() instanceof SpawnEggItem || held.getItem() instanceof PlayerHeadItem);
+	}
+
+	@Override
+	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+		InteractionResult result = super.useItemOn(stack, state, world, pos, player, hand, hit);
+
+		boolean useOffHand = hand == InteractionHand.MAIN_HAND
+			&& stack.isEmpty()
+			&& !player.getOffhandItem().isEmpty();
+
+		if (result instanceof InteractionResult.TryEmptyHandInteraction
+			&& hand == InteractionHand.MAIN_HAND
+			&& !world.isClientSide()
+			&& canEditGlowcase(player, pos)
+			&& world.getBlockEntity(pos) instanceof EntityDisplayBlockEntity be
+			&& be.interactWithEquipment(player, !useOffHand ? hand : InteractionHand.OFF_HAND, !useOffHand ? stack : player.getOffhandItem())) {
+			return InteractionResult.SUCCESS_SERVER;
+		}
+
+		return result;
 	}
 
 	@Nullable

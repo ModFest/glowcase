@@ -9,8 +9,10 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.PlayerHeadItem;
 import net.minecraft.world.item.SpawnEggItem;
@@ -38,6 +40,7 @@ public class EntityDisplayBlockEntity extends DisplayBlockEntity implements Stac
 	protected Map<String, PartPoseInfo> partPoses = new HashMap<>();
 	protected boolean isBaby = false;
 	protected @Nullable ResolvableProfile profile = null;
+	protected final EntityEquipment equipment = new EntityEquipment();
 
 	public EntityDisplayBlockEntity(BlockPos pos, BlockState state) {
 		super(Glowcase.ENTITY_DISPLAY_BLOCK_ENTITY.get(), pos, state);
@@ -80,6 +83,7 @@ public class EntityDisplayBlockEntity extends DisplayBlockEntity implements Stac
 	public void unsetFromStack() {
 		clearPartPoses();
 		this.profile = null;
+		this.equipment.clear();
 		setDisplayEntity(null);
 	}
 
@@ -92,7 +96,50 @@ public class EntityDisplayBlockEntity extends DisplayBlockEntity implements Stac
 		this.entityType = displayEntity == null ? null : displayEntity.getType();
 		applyBabyStateToDisplayEntity();
 		applyProfileToDisplayEntity();
+		applyEquipmentToDisplayEntity();
 		this.setChanged();
+	}
+
+	public boolean interactWithEquipment(Player player, InteractionHand hand, ItemStack stack) {
+		if (!player.isCreative() || !(displayEntity instanceof LivingEntity living)) {
+			return false;
+		}
+
+		if (stack.isEmpty()) {
+			for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+				ItemStack equipped = equipment.get(slot);
+				if (!equipped.isEmpty()) {
+					player.setItemInHand(hand, equipped.copy());
+					equipment.set(slot, ItemStack.EMPTY);
+					applyEquipmentToDisplayEntity();
+					this.setChanged();
+					return true;
+				}
+			}
+			return false;
+		}
+
+		EquipmentSlot slot = living.getEquipmentSlotForItem(stack);
+
+		if(hand == InteractionHand.OFF_HAND) {
+			slot = EquipmentSlot.OFFHAND;
+		}
+		else if (!living.isEquippableInSlot(stack, slot)) {
+			return false;
+		}
+
+		equipment.set(slot, stack.copyWithCount(1));
+		applyEquipmentToDisplayEntity();
+		this.setChanged();
+		return true;
+	}
+
+	public void applyEquipmentToDisplayEntity() {
+		if (displayEntity instanceof LivingEntity living) {
+			for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+				living.setItemSlot(slot, equipment.get(slot).copy());
+			}
+		}
 	}
 
 	public void applyProfileToDisplayEntity() {
@@ -104,7 +151,9 @@ public class EntityDisplayBlockEntity extends DisplayBlockEntity implements Stac
 	public static void tick(Level world, BlockPos blockPos, BlockState state, EntityDisplayBlockEntity blockEntity) {
 		if (blockEntity.displayEntity == null && blockEntity.entityType != null) {
 			Entity displayEntity = blockEntity.entityType.create(world, EntitySpawnReason.EVENT);
-			if (displayEntity == null) return;
+			if (displayEntity == null) {
+				return;
+			}
 
 			displayEntity.snapTo(blockPos.getX(),blockPos.getY(),blockPos.getZ());
 
@@ -165,6 +214,9 @@ public class EntityDisplayBlockEntity extends DisplayBlockEntity implements Stac
 		if (profile != null) {
 			view.store("profile", ResolvableProfile.CODEC, profile);
 		}
+		if (!equipment.isEmpty()) {
+			view.store("equipment", EntityEquipment.CODEC, equipment);
+		}
 		if(!partPoses.isEmpty()) {
 			view.store("partPoses", Codec.unboundedMap(Codec.STRING, PartPoseInfo.CODEC), partPoses);
 		}
@@ -180,6 +232,9 @@ public class EntityDisplayBlockEntity extends DisplayBlockEntity implements Stac
 
 		this.isBaby = view.read("isBaby", Codec.BOOL).orElse(false);
 		this.profile = view.read("profile", ResolvableProfile.CODEC).orElse(null);
+
+		this.equipment.clear();
+		view.read("equipment", EntityEquipment.CODEC).ifPresent(this.equipment::setAll);
 
 		this.partPoses.clear();
 		Optional<Map<String, PartPoseInfo>> optionalStringPartPoseInfoMap = view.read("partPoses", Codec.unboundedMap(Codec.STRING, PartPoseInfo.CODEC));
