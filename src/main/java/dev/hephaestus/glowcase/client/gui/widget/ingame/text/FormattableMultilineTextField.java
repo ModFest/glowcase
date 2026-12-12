@@ -109,6 +109,7 @@ public class FormattableMultilineTextField extends MultilineTextField {
 	public void trackInput(String input) {
 		// Don't track deleting literally nothing from an empty text
 		if (input.isEmpty() && this.value().isEmpty()) return;
+		if (this.hasLineLimit() && input.contains("\n") && this.getLineCount() >= this.lineLimit) return;
 
 		InsertTextUndoAction action = new InsertTextUndoAction(
 			input, this.getSelectedText(), this.cursor(), this.selectCursor
@@ -139,7 +140,7 @@ public class FormattableMultilineTextField extends MultilineTextField {
 
 	public void saveActiveActions() {
 		if (this.activeActions.isEmpty()) return;
-		if (!this.shouldTrackInputs()) return;
+		if (!this.shouldTrackInputs() || this.isGroupingTrackedInputs()) return;
 
 		this.textUndoHistory.addAction(
 			new GroupInsertTextUndoAction(List.copyOf(this.activeActions))
@@ -300,6 +301,33 @@ public class FormattableMultilineTextField extends MultilineTextField {
 			} else if (keyCode == InputConstants.KEY_O) {
 				this.insertTextTag(TagRegistry.SAFE.getTag("obfuscated"));
 				return true;
+			}
+		} else if (keyCode == InputConstants.KEY_RETURN && this.hasLineLimit()) {
+			// If the line limit is full, check the lines bottom to top for an empty one to delete,
+			// acting as if a new line was created
+			if (this.getLineCount() >= this.lineLimit && this.getLineAtCursor() < this.lineLimit) {
+				for (int i = this.getLineCount() - 1; i > this.getLineAtCursor(); i--) {
+					StringView lineView = this.getLineView(i);
+					String line = this.value().substring(lineView.beginIndex(), lineView.endIndex());
+					if (line.isBlank()) {
+						int preCursor = this.cursor();
+						int preSelectCursor = this.selectCursor;
+						this.selectCursor = this.cursor();
+						this.setSelecting(false);
+						this.startGroupingTrackedInputs();
+
+						this.insertText(""); // Save cursor position for undo history
+						this.seekCursor(Whence.ABSOLUTE, lineView.beginIndex());
+						this.deleteText(-1); // Delete the empty line's "\n" character
+
+						this.seekCursor(Whence.ABSOLUTE, preCursor);
+						this.selectCursor = preSelectCursor;
+						this.setSelecting(preSelectCursor != preCursor);
+						this.insertText("\n");
+						this.finishGroupingTrackedInputs();
+						return true;
+					}
+				}
 			}
 		}
 		return super.keyPressed(event);
