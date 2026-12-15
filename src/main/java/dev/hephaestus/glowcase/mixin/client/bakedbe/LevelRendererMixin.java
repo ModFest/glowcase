@@ -283,12 +283,13 @@ public abstract class LevelRendererMixin implements BakeryRenderDebug {
 		}
 	}
 
-	@Inject(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;executeWaterMask(Lcom/mojang/renderpearl/api/commands/RenderPass;)V"), method = "executeOitWaterMask")
-	private void executeBakedWaterMask(CallbackInfo ci, @Local(name = "renderPass") RenderPass renderPass) {
-		for (CachedFrame frame : glowcase$cachedFrames.values()) {
-			frame.executeWaterMask(renderPass);
-		}
-	}
+	// TODO
+//	@Inject(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;executeWaterMask(Lcom/mojang/renderpearl/api/commands/RenderPass;)V"), method = "executeOitWaterMask")
+//	private void executeBakedWaterMask(CallbackInfo ci, @Local(name = "renderPass") RenderPass renderPass) {
+//		for (CachedFrame frame : glowcase$cachedFrames.values()) {
+//			frame.executeWaterMask(renderPass);
+//		}
+//	}
 
 	@Inject(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;executeTranslucent(Lcom/mojang/renderpearl/api/commands/RenderPass;)V"), method = "executeClassicTransparency")
 	private void executeBakedTranslucent(CallbackInfo ci, @Local(name = "renderPass", argsOnly = true) RenderPass renderPass) {

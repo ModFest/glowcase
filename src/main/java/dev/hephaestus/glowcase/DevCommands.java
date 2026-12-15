@@ -22,6 +22,7 @@ import net.minecraft.commands.arguments.coordinates.Coordinates;
 import net.minecraft.commands.arguments.coordinates.LocalCoordinates;
 import net.minecraft.commands.arguments.coordinates.WorldCoordinate;
 import net.minecraft.commands.arguments.coordinates.WorldCoordinates;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.chat.Component;
@@ -55,7 +56,7 @@ class DevCommands {
 					.suggests((context, builder) -> {
 						Vec3 position = context.getSource().getPosition();
 						RenderSectionPos pos = RenderSectionPos.fromVec3i(BlockPos.containing(position));
-						return SharedSuggestionProvider.suggest(List.of(pos.toCommandString()), builder);
+						return SuggestionContext.suggest(List.of(pos.toCommandString()), builder);
 					})
 					.executes(context -> {
 						var source = context.getSource();
@@ -64,7 +65,9 @@ class DevCommands {
 						BlockPos pos;
 						if (coordinates instanceof WorldCoordinates(WorldCoordinate x, WorldCoordinate y, WorldCoordinate z)) {
 							pos = BlockPos.containing(x.get(sourcePos.x), y.get(sourcePos.y), z.get(sourcePos.z));
-						} else if (coordinates instanceof LocalCoordinates lc){
+						} else if (coordinates instanceof LocalCoordinates.XYZ lc){
+							pos = BlockPos.containing(lc.apply(sourcePos, source.getRotation()));
+						} else if (coordinates instanceof LocalCoordinates.XZ lc){
 							pos = BlockPos.containing(lc.apply(sourcePos, source.getRotation()));
 						} else {
 							throw new IllegalStateException("Invalid input");
@@ -84,8 +87,10 @@ class DevCommands {
 					BlockPos pos;
 					if (coordinates instanceof WorldCoordinates(WorldCoordinate x, WorldCoordinate y, WorldCoordinate z)) {
 						pos = BlockPos.containing(x.get(sourcePos.x), y.get(sourcePos.y), z.get(sourcePos.z));
-					} else if (coordinates instanceof LocalCoordinates localCoords) {
-						pos = BlockPos.containing(localCoords.apply(sourcePos, source.getRotation()));
+					} else if (coordinates instanceof LocalCoordinates.XYZ lc){
+						pos = BlockPos.containing(lc.apply(sourcePos, source.getRotation()));
+					} else if (coordinates instanceof LocalCoordinates.XZ lc){
+						pos = BlockPos.containing(lc.apply(sourcePos, source.getRotation()));
 					} else {
 						throw new IllegalStateException("Invalid input");
 					}
@@ -150,34 +155,30 @@ class DevCommands {
 
 			List<UpdatedPosition> updatePositions = Lists.<UpdatedPosition>newArrayList();
 			ServerLevel level = source.getLevel();
-			if (level.isDebug()) {
+			int count = 0;
+
+			for (BlockPos pos : BlockPos.betweenClosed(region.minX(), region.minY(), region.minZ(), region.maxX(), region.maxY(), region.maxZ())) {
+				BlockState oldState = level.getBlockState(pos);
+
+				if (target != null && target.place(level, pos, 2 | (strict ? 816 : 256))) {
+					if (!strict) {
+						updatePositions.add(new UpdatedPosition(pos.immutable(), oldState));
+					}
+
+					count++;
+				}
+			}
+
+			for (UpdatedPosition updatedPosition : updatePositions) {
+				level.updateNeighboursOnBlockSet(updatedPosition.pos, updatedPosition.oldState);
+			}
+
+			if (count == 0) {
 				throw ERROR_FAILED.create();
 			} else {
-				int count = 0;
-
-				for (BlockPos pos : BlockPos.betweenClosed(region.minX(), region.minY(), region.minZ(), region.maxX(), region.maxY(), region.maxZ())) {
-					BlockState oldState = level.getBlockState(pos);
-
-					if (target != null && target.place(level, pos, 2 | (strict ? 816 : 256))) {
-						if (!strict) {
-							updatePositions.add(new UpdatedPosition(pos.immutable(), oldState));
-						}
-
-						count++;
-					}
-				}
-
-				for (UpdatedPosition updatedPosition : updatePositions) {
-					level.updateNeighboursOnBlockSet(updatedPosition.pos, updatedPosition.oldState);
-				}
-
-				if (count == 0) {
-					throw ERROR_FAILED.create();
-				} else {
-					int finalCount = count;
-					source.sendSuccess(() -> Component.translatable("commands.fill.success", finalCount), true);
-					return count;
-				}
+				int finalCount = count;
+				source.sendSuccess(() -> Component.translatable("commands.fill.success", finalCount), true);
+				return count;
 			}
 		}
 	}

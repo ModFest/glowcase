@@ -12,6 +12,8 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -19,10 +21,6 @@ import java.util.Optional;
  **/
 @Mixin(Tooltip.class)
 public class TooltipMixin implements TooltipCow {
-
-	@Shadow
-	@Final
-	private Component message;
 
 	@Shadow
 	@Final
@@ -36,45 +34,67 @@ public class TooltipMixin implements TooltipCow {
 	@Final
 	private @Nullable Identifier style;
 
+	@Shadow
+	@Final
+	private List<Component> messages;
+
+	@Shadow
+	@Final
+	private @Nullable Component title;
+
+	@Shadow
+	@Final
+	private boolean extraSpaceAfterTitle;
+
+	@Shadow
+	@Final
+	private boolean besideCursor;
+
+	@Shadow
+	@Final
+	private boolean splitLines;
+
 	// I mean in theory we could also just do (Tooltip)(Object)new Self(), but this is stricter,
 	// and would yield more clear errors that aren't just random mid-runtime explosions.
 	@Invoker("<init>")
 	private static Tooltip invokeConstructor(
-		final Component message,
-		final Component narration,
+		final @Nullable Component title,
+		final List<Component> messages,
+		final @Nullable Component narration,
 		final Optional<TooltipComponent> component,
-		final @Nullable Identifier style
+		final @Nullable Identifier style,
+		final boolean extraSpaceAfterTitle,
+		final boolean besideCursor,
+		final boolean splitLines
 	) {
 		throw new AssertionError();
 	}
 
 	@Unique
-	private Tooltip copyWithMessage(final Component message) {
+	private Tooltip copyWithMessages(final List<Component> messages) {
 		return invokeConstructor(
-			message,
+			this.title,
+			messages,
 			this.narration,
 			this.component,
-			this.style
+			this.style,
+			this.extraSpaceAfterTitle,
+			this.besideCursor,
+			this.splitLines
 		);
 	}
 
 	@Override
-	public Tooltip glowcase$prepend(final Component component) {
-		return this.copyWithMessage(Component.empty().append(component).append(this.message));
-	}
-
-	@Override
 	public Tooltip glowcase$prependLine(final Component component) {
-		return this.copyWithMessage(Component.empty().append(component).append("\n").append(this.message));
-	}
-
-	@Override
-	public Tooltip glowcase$append(final Component component) {
-		return this.copyWithMessage(Component.empty().append(this.message).append(component));
+		var m = new ArrayList<>(this.messages);
+		m.addFirst(component);
+		return this.copyWithMessages(m);
 	}
 
 	@Override
 	public Tooltip glowcase$appendLine(final Component component) {
-		return this.copyWithMessage(Component.empty().append(this.message).append("\n").append(component));
+		var m = new ArrayList<>(this.messages);
+		m.add(component);
+		return this.copyWithMessages(m);
 	}
 }

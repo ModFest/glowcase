@@ -13,6 +13,7 @@
 	],
 	"client": [
 		"AbstractContainerScreenInvoker",
+		"client.ClientMannequinAccessor",
 		"client.EntityRenderStateMixin",
 		"client.FirstPersonHandsAndItemsRendererMixin",
 		"client.FontAccessor",
@@ -47,8 +48,7 @@
 		"client.bakedbe.StagedVertexBufferMixin",
 		"client.bakedbe.TextureSetupAccessor",
 		"client.sound.SoundEngineMixin",
-		"client.sound.SoundManagerMixin",
-		"client.ClientMannequinAccessor"
+		"client.sound.SoundManagerMixin"
 	],
 	"server": [],
 	"injectors": {

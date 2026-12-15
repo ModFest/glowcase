@@ -4,8 +4,6 @@ import com.mojang.logging.LogUtils;
 import dev.hephaestus.glowcase.Glowcase;
 import dev.hephaestus.glowcase.block.entity.GlowcaseBlockEntity;
 import dev.hephaestus.glowcase.block.entity.LockableEditor;
-import dev.hephaestus.glowcase.packet.C2SUnlockEditor;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -70,26 +68,15 @@ public abstract class GlowcaseBlock extends BaseEntityBlock {
 		}
 
 		if (!(player instanceof ServerPlayer serverPlayer)) {
-			// DEPRECATED: remove on up-port or C<->S API break
-			if (level.isClientSide() && !ClientPlayNetworking.canSend(C2SUnlockEditor.ID)) {
-				// Older Glowcase server. Open the GUI anyways.
-				this.openEditScreen(pos);
-				return InteractionResult.SUCCESS;
-			}
-
 			// We cannot give any definitive result from the client.
 			return InteractionResult.SUCCESS_SERVER;
 		}
 
 		if (blockEntity.lockEditor(player)) {
 			// Don't crash older Glowcase clients.
-			LockableEditor.trySendOpen(serverPlayer, blockEntity.getLevel(), blockEntity.getBlockPos());
+			LockableEditor.sendOpen(serverPlayer, blockEntity.getLevel(), blockEntity.getBlockPos());
 			return InteractionResult.SUCCESS_SERVER;
 		}
-
-		// Forcefully closes the screen on older Glowcase clients.
-		// DEPRECATED: Remove on up-port OR C<->S API break.
-		serverPlayer.closeContainer();
 
 		blockEntity.notifyPlayerOfLockHolder(player, this.getName());
 
@@ -114,7 +101,7 @@ public abstract class GlowcaseBlock extends BaseEntityBlock {
 				blockEntity.getLockHolder()
 			);
 
-			LockableEditor.trySendClose(player, blockEntity.getLevel(), blockEntity.getBlockPos());
+			LockableEditor.sendClose(player, blockEntity.getLevel(), blockEntity.getBlockPos());
 		} else {
 			this.openEditScreen(blockEntity.getBlockPos());
 		}

@@ -154,7 +154,8 @@ public class GlowcaseMultilineEditBox extends MultiLineEditBox {
 			if (overflows && isCursorLine) {
 				int fadeWidth = 32;
 				int nonFadedLineX = lineX;
-				String nonFadedText = renderedLine.getString();
+				// TODO I just put some number from somewhere else here; Figure out how much we need
+				String nonFadedText = renderedLine.getString(1048576);
 				int nonFadedLineWidth = this.font.width(nonFadedText);
 				if (overflowsLeft) {
 					int leftSideWidth = Mth.abs(nonFadedLineX - this.getX() - fadeWidth);
