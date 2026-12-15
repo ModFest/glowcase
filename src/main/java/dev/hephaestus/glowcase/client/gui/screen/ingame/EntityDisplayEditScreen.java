@@ -142,8 +142,8 @@ public class EntityDisplayEditScreen extends DisplayBlockEditScreen {
 	}
 
 	@Override
-	public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
-		super.extractBackground(graphics,mouseX,mouseY,a);
+	public void extractBackground(final GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
 		if(entityDisplay.getDisplayEntity() !=  null && entityDisplay.getDisplayEntity() instanceof LivingEntity displayEntity) {
 			int centerX = graphics.guiWidth() * 3 / 4;
 			int centerY = graphics.guiHeight() / 3;

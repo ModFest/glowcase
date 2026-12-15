@@ -149,7 +149,7 @@ public class TabletItem extends Item {
 		int max = (slideshow != null && !slideshow.isEmpty()) ? slideshow.size()-1 : 0;
 		Integer index = stack.getOrDefault(Glowcase.CURRENT_SLIDE_COMPONENT.get(), 0);
 
-		return Mth.clamp(Math.round((float)index * 13.0F / (float)max), 0, 13);
+		return Math.clamp(Math.round((float)index * 13.0F / (float)max), 0, 13);
 	}
 
 	@Override

@@ -67,9 +67,9 @@ public class EditableSliderWidget extends AbstractSliderButton {
 	}
 
 	@Override
-	public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
-		if (this.editing) this.editBox.extractRenderState(graphics, mouseX, mouseY, a);
+	public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+		super.extractWidgetRenderState(graphics);
+		if (this.editing) this.editBox.extractRenderState(graphics);
 	}
 
 	@Override
@@ -134,7 +134,7 @@ public class EditableSliderWidget extends AbstractSliderButton {
 	}
 
 	public void updateValue(float newValue) {
-		this.value = Mth.clamp(newValue, 0, 1);
+		this.value = Math.clamp(newValue, 0, 1);
 		this.updateMessage();
 	}
 

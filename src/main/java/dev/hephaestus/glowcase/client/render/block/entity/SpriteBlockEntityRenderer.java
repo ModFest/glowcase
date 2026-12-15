@@ -21,7 +21,6 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.core.Direction;
@@ -143,11 +142,11 @@ public record SpriteBlockEntityRenderer(
 				Optional<ModContainer> mod = FabricLoader.getInstance().getModContainer(modId)
 					.or(() -> FabricLoader.getInstance().getModContainer(modId.replace("_", "-")))
 					.or(() -> FabricLoader.getInstance().getModContainer(modId.replace("_", "")));
-				DynamicTexture icon = mod.map(modContainer -> ModMetaUtil.getIcon(modContainer, 64 * client.options.guiScale().get())).orElse(null);
+				var icon = mod.map(modContainer -> ModMetaUtil.getIcon(modContainer, 64 * client.options.guiScale().get())).orElse(null);
 				if (icon != null) {
 					// Needs to end in .png for the missing texture check further below.
 					modIconCache.put(modId, Identifier.fromNamespaceAndPath(Glowcase.MODID, modId + "_icon.png"));
-					client.getTextureManager().register(modIconCache.get(modId), icon);
+					client.getTextureManager().registerProvider(modIconCache.get(modId), icon);
 					identifier = modIconCache.get(modId);
 				} else {
 					identifier = Glowcase.id("textures/sprite/invalid.png");
@@ -189,7 +188,7 @@ public record SpriteBlockEntityRenderer(
 		Optional<ModContainer> mod = FabricLoader.getInstance().getModContainer(modId)
 			.or(() -> FabricLoader.getInstance().getModContainer(modId.replace("_", "-")))
 			.or(() -> FabricLoader.getInstance().getModContainer(modId.replace("_", "")));
-		DynamicTexture icon = mod.map(modContainer -> ModMetaUtil.getIcon(modContainer, 64 * client.options.guiScale().get())).orElse(null);
+		var icon = mod.map(modContainer -> ModMetaUtil.getIcon(modContainer, 64 * client.options.guiScale().get())).orElse(null);
 
 		if (icon == null) {
 			return Glowcase.id("textures/sprite/invalid.png");
@@ -197,7 +196,7 @@ public record SpriteBlockEntityRenderer(
 
 		// Needs to end in .png for the missing texture check.
 		final Identifier iconId = Identifier.fromNamespaceAndPath(Glowcase.MODID, modId + "_icon.png");
-		client.getTextureManager().register(iconId, icon);
+		client.getTextureManager().registerProvider(iconId, icon);
 		return iconId;
 	}
 

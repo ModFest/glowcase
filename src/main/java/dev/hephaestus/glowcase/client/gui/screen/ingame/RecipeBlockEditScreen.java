@@ -111,8 +111,8 @@ public class RecipeBlockEditScreen extends BlockEditorScreen<RecipeBlockEntity> 
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 
 		if (fontHeight == -1) {
 			fontHeight = this.minecraft.font.lineHeight;
@@ -156,13 +156,13 @@ public class RecipeBlockEditScreen extends BlockEditorScreen<RecipeBlockEntity> 
 			matrixStack.pushMatrix();
 			matrixStack.translate(width / 2f - holderWidth / 2f, baseYForRecipe + spaceForRecipe / 2f - holderHeight / 2f);
 
-			RRVClientUtils.renderEmiRecipe(widgetHolder, graphics, delta);
+			RRVClientUtils.renderEmiRecipe(widgetHolder, graphics);
 
 			matrixStack.popMatrix();
 		}
 
 		// render the list over everything
-		suggestionWidget.extractRenderState(graphics, mouseX, mouseY, delta);
+		suggestionWidget.extractRenderState(graphics);
 	}
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {

@@ -1,13 +1,12 @@
 package dev.hephaestus.glowcase.client;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import dev.hephaestus.glowcase.Glowcase;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.oit.OitPipelineSet;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
@@ -20,7 +19,7 @@ public final class GlowcaseRenderTypes {
 	private static final DepthStencilState DEPTH_BIAS = new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true, 1.0F, 10.0F);
 
 	private static final Function<Boolean, RenderPipeline> SCREEN_PROGRAM = Util.memoize((culling) -> RenderPipelines.register(
-		RenderPipeline.builder(RenderPipelines.WORLD_TEXT_SNIPPET)
+		RenderPipeline.builder(WORLD_TEXT_SNIPPET)
 			.withLocation(Glowcase.id("pipeline/screen"))
 			.withCull(culling)
 			.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))

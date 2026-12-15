@@ -93,9 +93,9 @@ public class AnchorPositionGridWidget extends AbstractContainerWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		for (Button anchorButton : anchorButtons) {
-			anchorButton.extractRenderState(graphics, mouseX, mouseY, a);
+			anchorButton.extractRenderState(graphics);
 		}
 	}
 

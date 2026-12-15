@@ -8,10 +8,10 @@ import dev.hephaestus.glowcase.client.ScreenImageCache.ScreenTexture;
 import dev.hephaestus.glowcase.packet.C2SEditTabletItem;
 import dev.hephaestus.glowcase.util.TextUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StringWidget;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -145,9 +145,10 @@ public class TabletEditScreen extends EditorScreen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractBackground(graphics, mouseX, mouseY, delta);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE,
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
+
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE,
 			width / 2 - BG_WIDTH / 2, height / 2 - BG_HEIGHT / 2,
 			0, 0, BG_WIDTH, BG_HEIGHT, BG_WIDTH, BG_WIDTH
 		);
@@ -171,7 +172,7 @@ public class TabletEditScreen extends EditorScreen {
 
 		// Left
 		graphics.blit(
-			RenderPipelines.GUI_TEXTURED, TEXTURE,
+			GuiPipeline.TEXTURED, TEXTURE,
 			width / 2 - BG_WIDTH / 2 + SCREEN_X1,
 			height / 2 - BG_HEIGHT / 2 + SCREEN_Y1,
 			0, 160,
@@ -181,7 +182,7 @@ public class TabletEditScreen extends EditorScreen {
 
 		// Right
 		graphics.blit(
-			RenderPipelines.GUI_TEXTURED, TEXTURE,
+			GuiPipeline.TEXTURED, TEXTURE,
 			width / 2 - BG_WIDTH / 2 + SCREEN_X2 - IMG_WIDTH + 1,
 			height / 2 - BG_HEIGHT / 2 + SCREEN_Y1,
 			BG_WIDTH - IMG_WIDTH + 1, 160,
@@ -217,7 +218,7 @@ public class TabletEditScreen extends EditorScreen {
 		int scaled_height = (int) (cur_height * final_scale);
 
 		graphics.blit(
-			RenderPipelines.GUI_TEXTURED, slide.getTexture().getSecond(),
+			GuiPipeline.TEXTURED, slide.getTexture().getSecond(),
 			x - scaled_width / 2, y - scaled_height / 2, 0, 0,
 			scaled_width, scaled_height, scaled_width, scaled_height
 		);

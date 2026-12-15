@@ -102,9 +102,9 @@ public class OutlineBlockEditScreen extends BlockEditorScreen<OutlineBlockEntity
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
-		this.extractColorPicker(graphics, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
+		this.extractColorPicker(graphics);
 	}
 
 	@Override

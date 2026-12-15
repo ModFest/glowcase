@@ -2,7 +2,6 @@ package dev.hephaestus.glowcase;
 
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -13,9 +12,10 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.commands.arguments.blocks.BlockInput;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.coordinates.Coordinates;
@@ -102,17 +102,17 @@ class DevCommands {
 
 	private static void copyFill(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("copyfill")
-			.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+			.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 			.then(Commands.argument("from", BlockPosArgument.blockPos())
 				.then(Commands.argument("to", BlockPosArgument.blockPos())
 					.then(Commands.argument("source", BlockPosArgument.blockPos())
-						.then(Commands.argument("strict", BoolArgumentType.bool())
+						.then(Commands.argument("strict", BooleanArgument.bool())
 							.executes(context -> {
 								CommandSourceStack source = context.getSource();
 								BlockPos sourcePos = BlockPosArgument.getLoadedBlockPos(context, "source");
 								ServerLevel level = source.getLevel();
 								BlockState blockState = level.getBlockState(sourcePos);
-								var nbt = DataFlow.nullable(level.getBlockEntity(sourcePos), blockEntity -> blockEntity.saveWithoutMetadata(source.registryAccess()));
+								var nbt = DataFlow.nullable(level.getBlockEntity(sourcePos), blockEntity -> blockEntity.saveWithoutMetadata(source.getLevel().registryAccess()));
 								BlockInput input = new BlockInput(blockState, new HashSet<>(blockState.getProperties()), nbt);
 								return fillBlocks(
 									source,
@@ -121,7 +121,7 @@ class DevCommands {
 										BlockPosArgument.getLoadedBlockPos(context, "to")
 									),
 									input,
-									BoolArgumentType.getBool(context, "strict")
+									BooleanArgument.getBool(context, "strict")
 								);
 							})
 						)

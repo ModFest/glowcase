@@ -133,17 +133,17 @@ public class SpriteBlockEditScreen extends BlockEditorScreen<SpriteBlockEntity> 
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		// Tooltip is handled this way, since setting the tooltip directly on the help button widget causes the tooltip
 		// to clip off-screen at higher GUI scales.
 		/*if (this.spriteWidgetHelpButton.isHovered() || (this.spriteWidgetHelpButton.isFocused() && this.client.getNavigationType().isKeyboard())) {
 			setTooltip(this.spriteHelpTooltipText);
 		}*/
 
-		this.extractColorPicker(graphics, mouseX, mouseY, delta);
+		this.extractColorPicker(graphics);
 		// render the list over everything
-		suggestionWidget.extractRenderState(graphics, mouseX, mouseY, delta);
+		suggestionWidget.extractRenderState(graphics);
 	}
 
 	@Override

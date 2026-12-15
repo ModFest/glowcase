@@ -74,7 +74,7 @@ public record C2SEditSoundBlock(SoundInfo soundInfo, PositionalInfo positionalIn
 		public static final StreamCodec<RegistryFriendlyByteBuf, PositionalInfo> PACKET_CODEC = StreamCodec.composite(
 			ByteBufCodecs.FLOAT, PositionalInfo::distance,
 			ByteBufCodecs.BOOL, PositionalInfo::relative,
-			ByteBufCodecs.fromCodec(Vec3.CODEC), PositionalInfo::offset,
+			Vec3.STREAM_CODEC, PositionalInfo::offset,
 			PositionalInfo::new
 		);
 	}

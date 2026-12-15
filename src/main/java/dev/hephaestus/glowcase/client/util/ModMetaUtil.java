@@ -5,7 +5,8 @@ import dev.hephaestus.glowcase.Glowcase;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
 import net.fabricmc.loader.api.metadata.ModMetadata;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import org.apache.commons.lang3.Validate;
 
 import java.io.InputStream;
@@ -14,17 +15,26 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Liberally stolen from ballotbox, which literally stole it from ModMenu. Thanks ModMenu!
  */
 public class ModMetaUtil {
-	private static final Map<Path, DynamicTexture> modIconCache = new HashMap<>();
+	private static final Map<Path, ExternalTextureProvider> modIconCache = new HashMap<>();
 
-	public static DynamicTexture createIcon(ModContainer iconSource, String iconPath) {
+	public static ExternalTextureProvider createIcon(ModContainer iconSource, String iconPath) {
 		try {
-			Path path = iconSource.getPath(iconPath);
-			DynamicTexture cachedIcon = modIconCache.get(path);
+			Optional<Path> optionalPath = iconSource.findPath(iconPath);
+
+			if(optionalPath.isEmpty()) {
+				Glowcase.LOGGER.warn("Missing icon for source {}", iconSource);
+				return null;
+			}
+
+			Path path = optionalPath.get();
+
+			var cachedIcon = modIconCache.get(path);
 			if (cachedIcon != null) {
 				return cachedIcon;
 			}
@@ -35,9 +45,10 @@ public class ModMetaUtil {
 			try (InputStream inputStream = Files.newInputStream(path)) {
 				NativeImage image = NativeImage.read(Objects.requireNonNull(inputStream));
 				Validate.validState(image.getHeight() == image.getWidth(), "Must be square icon");
-				DynamicTexture tex = new DynamicTexture(() -> Integer.toHexString(image.hashCode()), image);
-				modIconCache.put(path, tex);
-				return tex;
+				TextureResources tex = TextureResources.from2dImage(() -> "Mod " + iconPath, image);
+				ExternalTextureProvider provider = new ExternalTextureProvider(tex);
+				modIconCache.put(path, provider);
+				return provider;
 			}
 
 		} catch (IllegalStateException e) {
@@ -58,7 +69,17 @@ public class ModMetaUtil {
 		}
 	}
 
-	public static DynamicTexture getIcon(ModContainer mod, int preferredSize) {
+	public static ExternalTextureProvider getMissingIcon() {
+		return createIcon(
+			FabricLoader.getInstance()
+				.getModContainer(Glowcase.MODID)
+				.orElseThrow(() -> new RuntimeException("Cannot get ModContainer for Fabric mod with id " + Glowcase.MODID)),
+			"assets/" + Glowcase.MODID + "/unknown_icon.png"
+		);
+	}
+
+	public static ExternalTextureProvider getIcon(ModContainer mod, int preferredSize) {
+		if (mod == null) return getMissingIcon();
 		ModMetadata meta = mod.getMetadata();
 		String modId = meta.getId();
 		String iconPath = meta.getIconPath(preferredSize).orElse("assets/" + modId + "/icon.png");
@@ -66,7 +87,8 @@ public class ModMetaUtil {
 		ModContainer iconSource = FabricLoader.getInstance()
 			.getModContainer(modId)
 			.orElseThrow(() -> new RuntimeException("Cannot get ModContainer for Fabric mod with id " + finalIconSourceId));
-		DynamicTexture icon = createIcon(iconSource, iconPath);
+		var icon = createIcon(iconSource, iconPath);
+		if (icon == null) return getMissingIcon();
 		return icon;
 	}
 }

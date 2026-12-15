@@ -30,7 +30,7 @@ import java.util.Locale;
 public class SoundPlayerBlockEntity extends GlowcaseBlockEntity {
 	private static final Logger LOGGER = LogUtils.getLogger();
 
-	public Identifier soundId = SoundEvents.CAT_PURREOW_BABY.key().identifier();
+	public Identifier soundId = SoundEvents.ALLAY_AMBIENT_WITH_ITEM.location();
 	public SoundSource category = SoundSource.BLOCKS;
 	public float volume = 1;
 	public float pitch = 1;
@@ -71,7 +71,7 @@ public class SoundPlayerBlockEntity extends GlowcaseBlockEntity {
 	protected void loadAdditional(ValueInput view) {
 		super.loadAdditional(view);
 
-		this.soundId = view.read("sound", Identifier.CODEC).orElseGet(() -> SoundEvents.CAT_PURREOW_BABY.key().identifier());
+		this.soundId = view.read("sound", Identifier.CODEC).orElseGet(SoundEvents.ALLAY_AMBIENT_WITH_ITEM::location);
 
 		this.category = SoundSource.valueOf(view.getStringOr("category", SoundSource.BLOCKS.name()));
 		this.volume = view.getFloatOr("volume", 1);

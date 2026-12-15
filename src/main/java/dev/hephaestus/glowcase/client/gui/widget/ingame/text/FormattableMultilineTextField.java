@@ -14,7 +14,6 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
-import net.minecraft.util.Mth;
 import org.jspecify.annotations.NonNull;
 
 import java.util.Arrays;
@@ -190,7 +189,7 @@ public class FormattableMultilineTextField extends MultilineTextField {
 		int min = -cursorLineWidth + this.width
 			- safeZoneWidth * (leftAligned ? 2 : 1);
 		int max = leftAligned ? 0 : safeZoneWidth;
-		this.cursorOverflowX = Mth.clamp(
+		this.cursorOverflowX = Math.clamp(
 			cursorOverflowX, min, max
 		);
 	}
@@ -281,7 +280,7 @@ public class FormattableMultilineTextField extends MultilineTextField {
 		if (this.value().isEmpty()) {
 			return new StringView(0, 0);
 		} else {
-			int startPosition = Mth.clamp(this.cursor(), 0, this.value().length() - 1);
+			int startPosition = Math.clamp(this.cursor(), 0, this.value().length() - 1);
 			boolean isTag = this.value().charAt(startPosition) == '<';
 
 			while (startPosition < this.value().length() && !Character.isWhitespace(this.value().charAt(startPosition))) {
@@ -305,7 +304,7 @@ public class FormattableMultilineTextField extends MultilineTextField {
 		if (this.value().isEmpty()) {
 			return new StringView(0, 0);
 		} else {
-			int startPosition = Mth.clamp(this.cursor(), 0, this.value().length() - 1);
+			int startPosition = Math.clamp(this.cursor(), 0, this.value().length() - 1);
 			boolean isTag = this.value().charAt(Math.max(startPosition - 1, 0)) == '>';
 
 			while (startPosition > 0 && Character.isWhitespace(this.value().charAt(startPosition - 1))) {

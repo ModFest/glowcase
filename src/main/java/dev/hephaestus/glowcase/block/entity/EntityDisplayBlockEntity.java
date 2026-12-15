@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec;
 import dev.hephaestus.glowcase.Glowcase;
 import dev.hephaestus.glowcase.util.PartPoseInfo;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -17,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.PlayerHeadItem;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -62,7 +63,7 @@ public class EntityDisplayBlockEntity extends DisplayBlockEntity implements Stac
 		if (level == null) return;
 
 		if (stack.getItem() instanceof SpawnEggItem) {
-			EntityType<?> type = SpawnEggItem.getType(stack);
+			EntityType<?> type = TypedEntityData.getType(stack);
 			if (type == null) return;
 
 			this.profile = null;
@@ -242,8 +243,8 @@ public class EntityDisplayBlockEntity extends DisplayBlockEntity implements Stac
 	}
 
 	@Override
-	public CompoundTag getUpdateTag(HolderLookup.Provider registryLookup) {
-		var tag = super.getUpdateTag(registryLookup);
+	public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
+		var tag = super.getUpdateTag(registries);
 		if (displayEntity != null) {
 			tag.putInt("entityId", displayEntity.getId());
 		}

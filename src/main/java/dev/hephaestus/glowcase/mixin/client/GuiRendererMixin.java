@@ -9,14 +9,12 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import dev.hephaestus.glowcase.client.gui.widget.ingame.SuggestionListWidget;
 import dev.hephaestus.glowcase.mixin.client.bakedbe.TextureSetupAccessor;
-import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.render.GuiRenderer;
-import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.LevelTargetBundle;
 import net.minecraft.client.renderer.PostChain;
-import net.minecraft.client.renderer.RenderPipelines;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -49,7 +47,7 @@ public abstract class GuiRendererMixin {
 			GuiRenderer.Draw draw = draws.get(i);
 			if (draw.textureSetup().texure0() != SuggestionListWidget.BLUR_TEXTURE.getColorTextureView()) continue;
 
-			if (layerFound || draw.pipeline() != RenderPipelines.MOJANG_LOGO) {
+			if (layerFound || draw.pipeline() != GuiPipeline.MOJANG_LOGO.pipeline()) {
 				views.add(draw);
 				continue;
 			}

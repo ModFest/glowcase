@@ -1,16 +1,15 @@
 package dev.hephaestus.glowcase.client.util;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -59,8 +58,8 @@ public class GuiGraphicsUtil {
 				}
 
 				@Override
-				public @NonNull RenderPipeline pipeline() {
-					return RenderPipelines.GUI;
+				public @NonNull GuiPipeline pipeline() {
+					return GuiPipeline.TEXTURED;
 				}
 
 				@Override
@@ -103,7 +102,7 @@ public class GuiGraphicsUtil {
 	 */
 	public static void drawPreciseTile(GuiGraphicsExtractor graphics, Identifier spriteId, int x0, int y0, int x1, int y1, float rows, float columns) {
 		TextureAtlasSprite sprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.GUI).getSprite(spriteId);
-		AbstractTexture spriteTexture = Minecraft.getInstance().getTextureManager().getTexture(sprite.atlasLocation());
+		var spriteTexture = Minecraft.getInstance().getTextureManager().getTexture(sprite.atlasLocation());
 		float width = x1 - x0;
 		float height = y1 - y0;
 		float tileWidth = width / columns;
@@ -124,7 +123,7 @@ public class GuiGraphicsUtil {
 	/**
 	 * Draw a texture with precise placement beyond the normal integer grid of GUI rendering.
 	 */
-	public static void drawPreciseTexture(GuiGraphicsExtractor graphics, AbstractTexture texture, float x0, float y0, float x1, float y1, float u0, float u1, float v0, float v1) {
+	public static void drawPreciseTexture(GuiGraphicsExtractor graphics, TextureHandle texture, float x0, float y0, float x1, float y1, float u0, float u1, float v0, float v1) {
 		graphics.guiRenderState.addGuiElement(
 			new GuiElementRenderState() {
 				@Override
@@ -138,13 +137,13 @@ public class GuiGraphicsUtil {
 				}
 
 				@Override
-				public @NonNull RenderPipeline pipeline() {
-					return RenderPipelines.GUI_TEXTURED;
+				public @NonNull GuiPipeline pipeline() {
+					return GuiPipeline.TEXTURED;
 				}
 
 				@Override
 				public @NonNull TextureSetup textureSetup() {
-					return TextureSetup.singleTexture(texture.getTextureView(), texture.getSampler());
+					return TextureSetup.singleTexture(texture.textureView(), texture.sampler());
 				}
 
 				@Override

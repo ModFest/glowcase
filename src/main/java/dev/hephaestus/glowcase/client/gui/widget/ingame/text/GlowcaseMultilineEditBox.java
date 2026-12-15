@@ -106,7 +106,7 @@ public class GlowcaseMultilineEditBox extends MultiLineEditBox {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractContents(GuiGraphicsExtractor graphics) {
 		// Debug - View edit regions depending on text alignment (red is center, green is left & right alignments)
 //		graphics.outline(this.getX() + 1, this.getY() + 1, this.getWidth() - 2, this.getHeight() - 2, ColorUtil.RED);
 //		graphics.outline(this.getX() + this.sideAlignmentPadding, this.getY() + 2, this.getWidth() - (this.sideAlignmentPadding * 2), this.getHeight() - 4, ColorUtil.GREEN);
@@ -286,7 +286,7 @@ public class GlowcaseMultilineEditBox extends MultiLineEditBox {
 	protected void seekCursorScreen(double mouseX, double mouseY) {
 		double relativeY = mouseY - this.getY() - (this.innerPadding() / 2.0) + this.scrollAmount();
 		int top = Mth.floor(relativeY / this.lineHeight);
-		int lineIndex = Mth.clamp(top, 0, this.textField.getLineCount() - 1);
+		int lineIndex = Math.clamp(top, 0, this.textField.getLineCount() - 1);
 		MultilineTextField.StringView clickedLineView = this.textField.getLineView(lineIndex);
 
 		String rawLine = this.textField.value().substring(clickedLineView.beginIndex(), clickedLineView.endIndex());
