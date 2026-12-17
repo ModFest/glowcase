@@ -40,6 +40,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.DevUtil;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -237,8 +238,7 @@ public class Glowcase implements ModInitializer {
 
 	static {
 		if (Boolean.getBoolean("glowcase.in_ide")) {
-			// TODO
-//			SharedConstants.RUNNING_IN_IDE = true;
+			DevUtil.IS_RUNNING_IN_IDE = true;
 		}
 	}
 }
