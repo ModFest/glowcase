@@ -13,7 +13,7 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DebugEntryBakedBEStats implements DebugScreenEntry {
-	private static final DebugGroup GROUP = DebugGroup.Builder.titled("Bakery Stats").withAccentColor(16729156).build();
+	private static final DebugGroup GROUP = DebugGroup.Builder.titled("Glowcase Bakery Stats").withAccentColor(0xff4444).build();
 
 	@Override
 	public void display(
