@@ -1,6 +1,5 @@
 package dev.hephaestus.glowcase.client;
 
-import com.mojang.serialization.MapCodec;
 import dev.hephaestus.glowcase.Glowcase;
 import dev.hephaestus.glowcase.client.render.bakedbe.DebugEntryBakedBEStats;
 import dev.hephaestus.glowcase.client.render.block.entity.ConfigLinkBlockEntityRenderer;
@@ -32,7 +31,6 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.gui.components.debug.DebugEntryNoop;
@@ -49,8 +47,9 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public class GlowcaseClient implements ClientModInitializer {
-	public static final ResourceKey<DebugScreenEntry> RENDER_SECTION_BORDERS = dbgScreenEntryKey("render_section_borders");
-	public static final ResourceKey<DebugScreenEntry> BAKED_BE_STATS = dbgScreenEntryKey("baked_be_stats");
+	public static final ResourceKey<DebugScreenEntry> RENDER_SECTION_BORDERS = registerDebugScreenEntry("render_section_borders", new DebugEntryNoop());
+	public static final ResourceKey<DebugScreenEntry> BAKED_BE_STATS = registerDebugScreenEntry("baked_be_stats", new DebugEntryBakedBEStats());
+
 	public static final Boolean RRV_LOADED = FabricLoader.getInstance().isModLoaded("rrv");
 	public static final Identifier PROVIDER_CROSSHAIR_TEXTURE = Glowcase.id("hud/provider_crosshair");
 	public static final ScreenImageCache screenImageCache = new ScreenImageCache();
@@ -80,14 +79,9 @@ public class GlowcaseClient implements ClientModInitializer {
 		ItemHandRenderer.register(Glowcase.TABLET_ITEM.get().asItem(), new TabletItemHandRenderer());
 		ItemHandRenderer.register(Glowcase.NOTE_ITEM.get().asItem(), new NoteItemHandRenderer());
 
-		var itsReg = (WritableRegistry<MapCodec<? extends ItemTintSource>>) BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE;
-		Registry.register(itsReg, Glowcase.id("auto"), GlowcaseTintSource.CODEC);
+		Registry.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE, Glowcase.id("auto"), GlowcaseTintSource.CODEC);
 
 		ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(Glowcase.id("note_txt_color"), new NoteTextColorResource());
-
-		var dbgsReg = (WritableRegistry<DebugScreenEntry>) BuiltInClientRegistries.DEBUG_SCREEN_ENTRY;
-		Registry.register(dbgsReg, RENDER_SECTION_BORDERS, new DebugEntryNoop());
-		Registry.register(dbgsReg, BAKED_BE_STATS, new DebugEntryBakedBEStats());
 
 		ScreenEvents.BEFORE_INIT.register(((client, sc, scaledWidth, scaledHeight) -> {
 			if (sc instanceof AbstractContainerScreen<?> hs) {
@@ -98,26 +92,42 @@ public class GlowcaseClient implements ClientModInitializer {
 		GlowcaseClientNetworking.init();
 	}
 
-	private static ResourceKey<DebugScreenEntry> dbgScreenEntryKey(final String name) {
-		return ResourceKey.create(ClientRegistries.DEBUG_SCREEN_ENTRY, Glowcase.id(name));
+	private static ResourceKey<DebugScreenEntry> registerDebugScreenEntry(final String name, final DebugScreenEntry entry) {
+		var key = ResourceKey.create(ClientRegistries.DEBUG_SCREEN_ENTRY, Glowcase.id(name));
+		Registry.register(BuiltInClientRegistries.DEBUG_SCREEN_ENTRY, key, entry);
+		return key;
 	}
 	/**
 	 * @author zacharybarbanell
 	 */
 	private boolean allowMouseScroll(AbstractContainerScreen<?> screen, double scroll) {
-		Slot slot = ((AbstractContainerScreenInvoker) screen).invokeGetSlotAt().slot();
-		if (slot == null) return true;
-		ItemStack stack = slot.getItem();
-		if (!(stack.getItem() instanceof ScrollableItem si)) return true;
+		var slotWidget = ((AbstractContainerScreenInvoker) screen).invokeGetSlotAt();
+		if (slotWidget == null) {
+			return true;
+		}
+
+		var slot = slotWidget.slot();
+		var stack = slot.getItem();
+
+		if (!(stack.getItem() instanceof ScrollableItem si)) {
+			return true;
+		}
+
 		if (accScroll * scroll < 0) {
 			accScroll = 0;
 		}
+
 		accScroll += scroll;
+
 		int amount = (int) accScroll;
-		if (amount == 0) return true;
+		if (amount == 0) {
+			return true;
+		}
+
 		accScroll -= amount;
 		si.scroll(stack, Minecraft.getInstance().player, amount);
 		ClientPlayNetworking.send(new C2SSlotScrolled(screen.getMenu().containerId, screen.getMenu().getStateId(), slot.index, amount));
+
 		return false;
 	}
 }
