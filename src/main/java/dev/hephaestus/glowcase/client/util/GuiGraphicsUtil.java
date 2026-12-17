@@ -59,7 +59,7 @@ public class GuiGraphicsUtil {
 
 				@Override
 				public @NonNull GuiPipeline pipeline() {
-					return GuiPipeline.TEXTURED;
+					return GuiPipeline.DEFAULT;
 				}
 
 				@Override
