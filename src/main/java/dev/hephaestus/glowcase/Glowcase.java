@@ -71,55 +71,55 @@ public class Glowcase implements ModInitializer {
 
 	public static final Supplier<HyperlinkBlock> HYPERLINK_BLOCK = registerBlock("hyperlink_block", HyperlinkBlock::new);
 	public static final Supplier<BlockItem> HYPERLINK_BLOCK_ITEM = registerBlockItem("hyperlink_block", HYPERLINK_BLOCK);
-	public static final Supplier<BlockEntityType<HyperlinkBlockEntity>> HYPERLINK_BLOCK_ENTITY = registerBlockEntity("hyperlink_block", () -> FabricBlockEntityTypeBuilder.create(HyperlinkBlockEntity::new, HYPERLINK_BLOCK.get()).build(null));
+	public static final Supplier<BlockEntityType<HyperlinkBlockEntity>> HYPERLINK_BLOCK_ENTITY = registerBlockEntity("hyperlink_block", () -> FabricBlockEntityTypeBuilder.create(HyperlinkBlockEntity::new, HYPERLINK_BLOCK.get()).build());
 
 	public static final Supplier<ConfigLinkBlock> CONFIG_LINK_BLOCK = registerBlock("config_link_block", ConfigLinkBlock::new);
 	public static final Supplier<BlockItem> CONFIG_LINK_BLOCK_ITEM = registerBlockItem("config_link_block", CONFIG_LINK_BLOCK);
-	public static final Supplier<BlockEntityType<ConfigLinkBlockEntity>> CONFIG_LINK_BLOCK_ENTITY = registerBlockEntity("config_link_block", () -> FabricBlockEntityTypeBuilder.create(ConfigLinkBlockEntity::new, CONFIG_LINK_BLOCK.get()).build(null));
+	public static final Supplier<BlockEntityType<ConfigLinkBlockEntity>> CONFIG_LINK_BLOCK_ENTITY = registerBlockEntity("config_link_block", () -> FabricBlockEntityTypeBuilder.create(ConfigLinkBlockEntity::new, CONFIG_LINK_BLOCK.get()).build());
 
 	public static final Supplier<ItemDisplayBlock> ITEM_DISPLAY_BLOCK = registerBlock("item_display_block", ItemDisplayBlock::new);
 	public static final Supplier<BlockItem> ITEM_DISPLAY_BLOCK_ITEM = registerBlockItem("item_display_block", ITEM_DISPLAY_BLOCK);
-	public static final Supplier<BlockEntityType<ItemDisplayBlockEntity>> ITEM_DISPLAY_BLOCK_ENTITY = registerBlockEntity("item_display_block", () -> FabricBlockEntityTypeBuilder.create(ItemDisplayBlockEntity::new, ITEM_DISPLAY_BLOCK.get()).build(null));
+	public static final Supplier<BlockEntityType<ItemDisplayBlockEntity>> ITEM_DISPLAY_BLOCK_ENTITY = registerBlockEntity("item_display_block", () -> FabricBlockEntityTypeBuilder.create(ItemDisplayBlockEntity::new, ITEM_DISPLAY_BLOCK.get()).build());
 
 	public static final Supplier<ItemProviderBlock> ITEM_PROVIDER_BLOCK = registerBlock("item_provider_block", ItemProviderBlock::new);
 	public static final Supplier<BlockItem> ITEM_PROVIDER_BLOCK_ITEM = registerBlockItem("item_provider_block", ITEM_PROVIDER_BLOCK);
-	public static final Supplier<BlockEntityType<ItemProviderBlockEntity>> ITEM_PROVIDER_BLOCK_ENTITY = registerBlockEntity("item_provider_block", () -> FabricBlockEntityTypeBuilder.create(ItemProviderBlockEntity::new, ITEM_PROVIDER_BLOCK.get()).build(null));
+	public static final Supplier<BlockEntityType<ItemProviderBlockEntity>> ITEM_PROVIDER_BLOCK_ENTITY = registerBlockEntity("item_provider_block", () -> FabricBlockEntityTypeBuilder.create(ItemProviderBlockEntity::new, ITEM_PROVIDER_BLOCK.get()).build());
 
 	public static final Supplier<ParticleDisplayBlock> PARTICLE_DISPLAY = registerBlock("particle_display", ParticleDisplayBlock::new);
 	public static final Supplier<BlockItem> PARTICLE_DISPLAY_ITEM = registerBlockItem("particle_display", PARTICLE_DISPLAY);
-	public static final Supplier<BlockEntityType<ParticleDisplayBlockEntity>> PARTICLE_DISPLAY_BLOCK_ENTITY = registerBlockEntity("particle_display", () -> FabricBlockEntityTypeBuilder.create(ParticleDisplayBlockEntity::new, PARTICLE_DISPLAY.get()).build(null));
+	public static final Supplier<BlockEntityType<ParticleDisplayBlockEntity>> PARTICLE_DISPLAY_BLOCK_ENTITY = registerBlockEntity("particle_display", () -> FabricBlockEntityTypeBuilder.create(ParticleDisplayBlockEntity::new, PARTICLE_DISPLAY.get()).build());
 
 	public static final Supplier<SoundPlayerBlock> SOUND_BLOCK = registerBlock("sound_block", SoundPlayerBlock::new);
 	public static final Supplier<BlockItem> SOUND_BLOCK_ITEM = registerBlockItem("sound_block", SOUND_BLOCK);
-	public static final Supplier<BlockEntityType<SoundPlayerBlockEntity>> SOUND_BLOCK_ENTITY = registerBlockEntity("sound_block", () -> FabricBlockEntityTypeBuilder.create(SoundPlayerBlockEntity::new, SOUND_BLOCK.get()).build(null));
+	public static final Supplier<BlockEntityType<SoundPlayerBlockEntity>> SOUND_BLOCK_ENTITY = registerBlockEntity("sound_block", () -> FabricBlockEntityTypeBuilder.create(SoundPlayerBlockEntity::new, SOUND_BLOCK.get()).build());
 
 	public static final Supplier<TextBlock> TEXT_BLOCK = registerBlock("text_block", TextBlock::new);
 	public static final Supplier<BlockItem> TEXT_BLOCK_ITEM = registerBlockItem("text_block", TEXT_BLOCK);
-	public static final Supplier<BlockEntityType<TextBlockEntity>> TEXT_BLOCK_ENTITY = registerBlockEntity("text_block", () -> FabricBlockEntityTypeBuilder.create(TextBlockEntity::new, TEXT_BLOCK.get()).build(null));
+	public static final Supplier<BlockEntityType<TextBlockEntity>> TEXT_BLOCK_ENTITY = registerBlockEntity("text_block", () -> FabricBlockEntityTypeBuilder.create(TextBlockEntity::new, TEXT_BLOCK.get()).build());
 
 	public static final Supplier<PopupBlock> POPUP_BLOCK = registerBlock("popup_block", PopupBlock::new);
 	public static final Supplier<BlockItem> POPUP_BLOCK_ITEM = registerBlockItem("popup_block", POPUP_BLOCK);
-	public static final Supplier<BlockEntityType<PopupBlockEntity>> POPUP_BLOCK_ENTITY = registerBlockEntity("popup_block", () -> FabricBlockEntityTypeBuilder.create(PopupBlockEntity::new, POPUP_BLOCK.get()).build(null));
+	public static final Supplier<BlockEntityType<PopupBlockEntity>> POPUP_BLOCK_ENTITY = registerBlockEntity("popup_block", () -> FabricBlockEntityTypeBuilder.create(PopupBlockEntity::new, POPUP_BLOCK.get()).build());
 
 	public static final Supplier<ScreenBlock> SCREEN_BLOCK = registerBlock("screen_block", ScreenBlock::new);
 	public static final Supplier<BlockItem> SCREEN_BLOCK_ITEM = registerBlockItem("screen_block", SCREEN_BLOCK);
-	public static final Supplier<BlockEntityType<ScreenBlockEntity>> SCREEN_BLOCK_ENTITY = registerBlockEntity("screen_block", () -> FabricBlockEntityTypeBuilder.create(ScreenBlockEntity::new, SCREEN_BLOCK.get()).build(null));
+	public static final Supplier<BlockEntityType<ScreenBlockEntity>> SCREEN_BLOCK_ENTITY = registerBlockEntity("screen_block", () -> FabricBlockEntityTypeBuilder.create(ScreenBlockEntity::new, SCREEN_BLOCK.get()).build());
 
 	public static final Supplier<SpriteBlock> SPRITE_BLOCK = registerBlock("sprite_block", SpriteBlock::new);
 	public static final Supplier<BlockItem> SPRITE_BLOCK_ITEM = registerBlockItem("sprite_block", SPRITE_BLOCK);
-	public static final Supplier<BlockEntityType<SpriteBlockEntity>> SPRITE_BLOCK_ENTITY = registerBlockEntity("sprite_block", () -> FabricBlockEntityTypeBuilder.create(SpriteBlockEntity::new, SPRITE_BLOCK.get()).build(null));
+	public static final Supplier<BlockEntityType<SpriteBlockEntity>> SPRITE_BLOCK_ENTITY = registerBlockEntity("sprite_block", () -> FabricBlockEntityTypeBuilder.create(SpriteBlockEntity::new, SPRITE_BLOCK.get()).build());
 
 	public static final Supplier<RecipeBlock> RECIPE_BLOCK = registerBlock("recipe_block", RecipeBlock::new);
 	public static final Supplier<BlockItem> RECIPE_BLOCK_ITEM = registerBlockItem("recipe_block", RECIPE_BLOCK);
-	public static final Supplier<BlockEntityType<RecipeBlockEntity>> RECIPE_BLOCK_ENTITY = registerBlockEntity("recipe_block", () -> FabricBlockEntityTypeBuilder.create(RecipeBlockEntity::new, RECIPE_BLOCK.get()).build(null));
+	public static final Supplier<BlockEntityType<RecipeBlockEntity>> RECIPE_BLOCK_ENTITY = registerBlockEntity("recipe_block", () -> FabricBlockEntityTypeBuilder.create(RecipeBlockEntity::new, RECIPE_BLOCK.get()).build());
 
 	public static final Supplier<OutlineBlock> OUTLINE_BLOCK = registerBlock("outline_block", OutlineBlock::new);
 	public static final Supplier<BlockItem> OUTLINE_BLOCK_ITEM = registerBlockItem("outline_block", OUTLINE_BLOCK);
-	public static final Supplier<BlockEntityType<OutlineBlockEntity>> OUTLINE_BLOCK_ENTITY = registerBlockEntity("outline_block", () -> FabricBlockEntityTypeBuilder.create(OutlineBlockEntity::new, OUTLINE_BLOCK.get()).build(null));
+	public static final Supplier<BlockEntityType<OutlineBlockEntity>> OUTLINE_BLOCK_ENTITY = registerBlockEntity("outline_block", () -> FabricBlockEntityTypeBuilder.create(OutlineBlockEntity::new, OUTLINE_BLOCK.get()).build());
 
 	public static final Supplier<ItemAcceptorBlock> ITEM_ACCEPTOR_BLOCK = registerBlock("item_acceptor_block", ItemAcceptorBlock::new);
 	public static final Supplier<BlockItem> ITEM_ACCEPTOR_BLOCK_ITEM = registerBlockItem("item_acceptor_block", ITEM_ACCEPTOR_BLOCK);
-	public static final Supplier<BlockEntityType<ItemAcceptorBlockEntity>> ITEM_ACCEPTOR_BLOCK_ENTITY = registerBlockEntity("item_acceptor_block", () -> FabricBlockEntityTypeBuilder.create(ItemAcceptorBlockEntity::new, ITEM_ACCEPTOR_BLOCK.get()).build(null));
+	public static final Supplier<BlockEntityType<ItemAcceptorBlockEntity>> ITEM_ACCEPTOR_BLOCK_ENTITY = registerBlockEntity("item_acceptor_block", () -> FabricBlockEntityTypeBuilder.create(ItemAcceptorBlockEntity::new, ITEM_ACCEPTOR_BLOCK.get()).build());
 
 	public static final Supplier<Item> LOCK_ITEM = registerItem("lock", LockItem::new);
 
@@ -136,7 +136,7 @@ public class Glowcase implements ModInitializer {
 
 	public static final Supplier<EntityDisplayBlock> ENTITY_DISPLAY_BLOCK = registerBlock("entity_display_block", EntityDisplayBlock::new);
 	public static final Supplier<BlockItem> ENTITY_DISPLAY_BLOCK_ITEM = registerBlockItem("entity_display_block", ENTITY_DISPLAY_BLOCK);
-	public static final Supplier<BlockEntityType<EntityDisplayBlockEntity>> ENTITY_DISPLAY_BLOCK_ENTITY = registerBlockEntity("entity_display_block", () -> FabricBlockEntityTypeBuilder.create(EntityDisplayBlockEntity::new, ENTITY_DISPLAY_BLOCK.get()).build(null));
+	public static final Supplier<BlockEntityType<EntityDisplayBlockEntity>> ENTITY_DISPLAY_BLOCK_ENTITY = registerBlockEntity("entity_display_block", () -> FabricBlockEntityTypeBuilder.create(EntityDisplayBlockEntity::new, ENTITY_DISPLAY_BLOCK.get()).build());
 
 	public static final Supplier<CreativeModeTab> ITEM_GROUP = registerItemGroup("items", () -> FabricCreativeModeTab.builder()
 		.title(Component.translatable("itemGroup.glowcase.items"))
