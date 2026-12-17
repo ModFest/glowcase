@@ -20,15 +20,17 @@ public class FirstPersonHandsAndItemsRendererMixin {
 	void glowcase$renderFirstPersonTablet(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, boolean mainHand, FirstPersonHandsAndItemsRenderState state, CallbackInfo ci) {
 		if (Minecraft.getInstance().player == null || Minecraft.getInstance().level == null) return;
 
-		@Nullable ItemHandRenderer renderer = ItemHandRenderer.getRenderer(state.mainHandItem);
+		var stack = mainHand ? state.mainHandItem : state.offHandItem;
+
+		@Nullable ItemHandRenderer renderer = ItemHandRenderer.getRenderer(stack);
 		if (renderer == null) return;
 
-		renderer.render(poseStack, submitNodeCollector, lightCoords, state.mainHandItem);
+		renderer.render(poseStack, submitNodeCollector, lightCoords, stack);
 		ci.cancel();
 	}
 
 	@ModifyExpressionValue(method = "submitArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;has(Lnet/minecraft/core/component/DataComponentType;)Z", ordinal = 0))
-	private boolean glowcase$enableFirstPersonTabletRendering(boolean original, final @Local(argsOnly = true) ItemStack stack) {
+	private boolean glowcase$enableFirstPersonTabletRendering(boolean original, final @Local(argsOnly = true, name = "itemStack") ItemStack stack) {
 		@Nullable ItemHandRenderer renderer = ItemHandRenderer.getRenderer(stack);
 		return original || (renderer != null && renderer.visible(stack));
 	}
