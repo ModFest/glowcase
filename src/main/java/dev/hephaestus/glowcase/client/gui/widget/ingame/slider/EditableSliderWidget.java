@@ -74,7 +74,7 @@ public class EditableSliderWidget extends AbstractSliderButton {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		if (event.button() == 1) { // If right-clicked
+		if (event.button() == 3) { // If right-clicked
 			this.editing = true;
 			this.editBox.setValue(String.valueOf(this.displayedValue));
 			this.editBox.mouseClicked(event, doubleClick);
