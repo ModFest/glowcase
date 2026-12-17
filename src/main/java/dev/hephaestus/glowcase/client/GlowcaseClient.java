@@ -43,8 +43,6 @@ import net.minecraft.core.WritableRegistry;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.packs.PackType;
-import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ItemStack;
 
 public class GlowcaseClient implements ClientModInitializer {
 	public static final ResourceKey<DebugScreenEntry> RENDER_SECTION_BORDERS = registerDebugScreenEntry("render_section_borders", new DebugEntryNoop());
