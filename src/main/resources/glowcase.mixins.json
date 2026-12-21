@@ -36,7 +36,7 @@
     "client.bakedbe.LevelRendererMixin",
     "client.bakedbe.PreparedRenderTypeMixin",
     "client.bakedbe.RenderPipeline$BuilderMixin",
-    "client.bakedbe.RenderPipelinesMixin",
+    "client.RenderPipelinesMixin",
     "client.bakedbe.RenderSetupAccessor",
     "client.bakedbe.RenderSystemMixin",
     "client.bakedbe.RenderTypeMixin",

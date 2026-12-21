@@ -1,4 +1,4 @@
-package dev.hephaestus.glowcase.mixin.client.bakedbe;
+package dev.hephaestus.glowcase.mixin.client;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.pipeline.PipelineCache;
