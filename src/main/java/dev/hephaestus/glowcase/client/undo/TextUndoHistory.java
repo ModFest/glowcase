@@ -7,15 +7,21 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 
 /**
- * Manages undo history specifically for {@link FormattableMultilineTextField}.
+ * Manages text undo history specifically for {@link FormattableMultilineTextField}.
+ *
+ * @see TextUndoAction
+ * @see dev.hephaestus.glowcase.client.undo.action.InsertTextUndoAction
+ * @see dev.hephaestus.glowcase.client.gui.widget.ingame.text.UndoRedoButtonsWidget
+ * @see dev.hephaestus.glowcase.client.gui.screen.ingame.TextBlockEditScreen
+ * @author Superkat32
  */
 public class TextUndoHistory {
 	private static final int MAX_UNDO_HISTORY = 32; // Arbitrarily chosen
 
-	public ArrayList<TextUndoAction> past = new ArrayList<>();
+	public ArrayList<TextUndoAction> past = new ArrayList<>(); // Actions beyond the previous action that can be undone
 	@Nullable
-	public TextUndoAction present = null;
-	public ArrayList<TextUndoAction> future = new ArrayList<>();
+	public TextUndoAction present = null; // The previous action that can be undone
+	public ArrayList<TextUndoAction> future = new ArrayList<>(); // Actions that have been undone and can be redone
 	public int editorHash = 0; // Used for checking if undo history needs to be reset after closing an editor screen
 
 	public void addAction(TextUndoAction action) {

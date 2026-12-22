@@ -26,7 +26,6 @@ import org.jspecify.annotations.NonNull;
 import java.util.List;
 import java.util.function.Consumer;
 
-
 /**
  * A multiline edit box for Glowcase Screens to use. Includes support for vertical scrolling with multiple lines, horizontal scrolling if a line overflows, text alignment, QuickText formatting, and formatting hotkeys (e.g. Ctrl+B for a bold tag). <br><br>
  * This class contains the widget side of things, including rendering and some mouse logic. {@link FormattableMultilineTextField} contains the text logic side of things, including text selection, cursor interactions, parsing into QuickText, and hotkey handling.
@@ -224,6 +223,7 @@ public class GlowcaseMultilineEditBox extends MultiLineEditBox {
 
 	@Override
 	public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
+		// Allow horizontal scrolling if current line has overflowing text
 		if (Minecraft.getInstance().hasShiftDown()) {
 			int cursorLine = this.formatTextField.getLineAtCursor();
 			MultilineTextField.StringView lineView = this.formatTextField.getLineView(cursorLine);
@@ -340,8 +340,8 @@ public class GlowcaseMultilineEditBox extends MultiLineEditBox {
 		return history;
 	}
 
-	public void setUndoStatusListener(Runnable undoStatusListener) {
-		this.formatTextField.setUndoStatusListener(undoStatusListener);
+	public void setUndoRedoButtons(UndoRedoButtonsWidget undoRedoButtons) {
+		this.formatTextField.setUndoRedoButtons(undoRedoButtons);
 	}
 
 	public static class Builder {

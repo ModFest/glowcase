@@ -46,7 +46,6 @@ public class FormattableMultilineTextField extends MultilineTextField {
 
 	public int x;
 	public int sideAlignmentPadding;
-	public int lineHeight = 12;
 	public boolean wordWrap = false;
 	public boolean truncateText = false;
 	public int cursorOverflowX = 0;
@@ -56,9 +55,9 @@ public class FormattableMultilineTextField extends MultilineTextField {
 	public TextUndoHistory textUndoHistory = new TextUndoHistory();
 	// List of actions that are in progress, e.g. typing before space or deleting before typing again
 	public List<InsertTextUndoAction> activeActions = new ArrayList<>();
-	// Mainly used to update undo/redo button status
+	// Mainly used to update undo/redo button active statuses
 	@Nullable
-	public Runnable undoStatusListener = null;
+	public UndoRedoButtonsWidget undoRedoButtons = null;
 	// Used to prevent issues when quickly switching between typing and backspacing
 	public boolean activeActionsHasSelections = false;
 	// Used to group multiple snapshot characters (e.g. spaces) together instead of being multiple separate actions
@@ -141,8 +140,8 @@ public class FormattableMultilineTextField extends MultilineTextField {
 		// Occasionally save active actions when typing after a snapshot character (e.g. after spaces),
 		if (!this.activeActionsOnlySnapshots && snapshotCharacter) this.saveActiveActions();
 
-		this.ticksSinceActiveActionUpdate = 0;
-		this.onUndoStatusUpdate();
+		this.ticksSinceActiveActionUpdate = 0; // Reset idle autosave timer
+		this.onUndoRedoStatusUpdate();
 	}
 
 	public boolean isSnapshotCharacter(String input) {
@@ -160,14 +159,14 @@ public class FormattableMultilineTextField extends MultilineTextField {
 		);
 
 		this.clearActiveActions();
-		this.onUndoStatusUpdate();
+		this.onUndoRedoStatusUpdate();
 	}
 
 	public void clearActiveActions() {
 		this.activeActions.clear();
 		this.activeActionsHasSelections = false;
 		this.activeActionsOnlySnapshots = false;
-		this.onUndoStatusUpdate();
+		this.onUndoRedoStatusUpdate();
 	}
 
 	@Override
@@ -212,7 +211,7 @@ public class FormattableMultilineTextField extends MultilineTextField {
 
 					this.seekCursor(Whence.ABSOLUTE, activePos);
 					this.insertText(closeTag);
-					activePos += closeTag.length() + 1; // add 1 for new line character
+					activePos += closeTag.length() + 1; // Add 1 for new line character
 					this.seekCursor(Whence.ABSOLUTE, activePos);
 					this.insertText(openTag);
 					activePos += openTag.length();
@@ -227,10 +226,10 @@ public class FormattableMultilineTextField extends MultilineTextField {
 			activePos += closeTag.length();
 
 			// Place cursors in convenient positions for user to verify all possibly affected lines :)
-			if (cursorPos > selectPos) { // cursor is right of select cursor
+			if (cursorPos > selectPos) { // Cursor is right of select cursor
 				this.seekCursor(Whence.ABSOLUTE, activePos);
 				this.selectCursor = minPos;
-			} else { // cursor is left of select cursor, less likely option
+			} else { // Cursor is left of select cursor, less likely option
 				this.seekCursor(Whence.ABSOLUTE, minPos);
 				this.selectCursor = activePos;
 			}
@@ -357,7 +356,7 @@ public class FormattableMultilineTextField extends MultilineTextField {
 
 	@Override
 	public void seekCursor(@NonNull Whence whence, int cursor) {
-		if (!this.isGroupingTrackedInputs()) this.saveActiveActions();
+		if (!this.isGroupingTrackedInputs()) this.saveActiveActions(); // Save actions on mouse position change
 		super.seekCursor(whence, cursor);
 
 		int cursorLineIndex = this.getLineAtCursor();
@@ -500,6 +499,7 @@ public class FormattableMultilineTextField extends MultilineTextField {
 			return new StringView(0, 0);
 		} else {
 			int startPosition = Mth.clamp(this.cursor(), 0, this.value().length() - 1);
+			// Check for any QuickText tags - does NOT verify if the tags are real, only if the brackets exist
 			boolean isTag = this.value().charAt(Math.max(startPosition - 1, 0)) == '>';
 
 			while (startPosition > 0 && Character.isWhitespace(this.value().charAt(startPosition - 1))) {
@@ -519,6 +519,7 @@ public class FormattableMultilineTextField extends MultilineTextField {
 
 	private int getWordEndPosition(final int from) {
 		int end = from;
+		// Check for any QuickText tags - does NOT verify if the tags are real, only if the brackets exist
 		boolean isTag = this.value().charAt(from) == '<';
 
 		while (end < this.value().length() && !Character.isWhitespace(this.value().charAt(end))) {
@@ -587,7 +588,7 @@ public class FormattableMultilineTextField extends MultilineTextField {
 	public void undo() {
 		this.saveActiveActions();
 		this.textUndoHistory.undo(this);
-		this.onUndoStatusUpdate();
+		this.onUndoRedoStatusUpdate();
 	}
 
 	public boolean canUndo() {
@@ -597,7 +598,7 @@ public class FormattableMultilineTextField extends MultilineTextField {
 	public void redo() {
 		this.saveActiveActions();
 		this.textUndoHistory.redo(this);
-		this.onUndoStatusUpdate();
+		this.onUndoRedoStatusUpdate();
 	}
 
 	public boolean canRedo() {
@@ -626,8 +627,11 @@ public class FormattableMultilineTextField extends MultilineTextField {
 		this.saveActiveActions();
 	}
 
-	public void onUndoStatusUpdate() {
-		if (this.undoStatusListener != null) this.undoStatusListener.run();
+	public void onUndoRedoStatusUpdate() {
+		if (this.undoRedoButtons != null) {
+			this.undoRedoButtons.setUndoActive(this.canUndo());
+			this.undoRedoButtons.setRedoActive(this.canRedo());
+		}
 	}
 
 	public boolean shouldTrackInputs() {
@@ -646,7 +650,8 @@ public class FormattableMultilineTextField extends MultilineTextField {
 		return this.textUndoHistory;
 	}
 
-	public void setUndoStatusListener(@Nullable Runnable undoStatusListener) {
-		this.undoStatusListener = undoStatusListener;
+	public void setUndoRedoButtons(@Nullable UndoRedoButtonsWidget undoRedoButtons) {
+		this.undoRedoButtons = undoRedoButtons;
+		this.onUndoRedoStatusUpdate();
 	}
 }

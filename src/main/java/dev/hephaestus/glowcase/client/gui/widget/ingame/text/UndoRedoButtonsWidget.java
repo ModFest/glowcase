@@ -15,6 +15,12 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 
+/**
+ * Single widget containing one undo and one redo button, intended for use with {@link GlowcaseMultilineEditBox} and {@link dev.hephaestus.glowcase.client.undo.TextUndoHistory}.<br><br>
+ * Allows for some stylization, such as active/inactive colors, button background visibility, and button scales.
+ *
+ * @author Superkat32
+ */
 public class UndoRedoButtonsWidget extends AbstractContainerWidget {
 	private static final Identifier UNDO_ICON = Glowcase.id("text_editor/undo");
 	private static final Identifier UNDO_SHADOWLESS_ICON = Glowcase.id("text_editor/undo_shadowless");
@@ -75,8 +81,7 @@ public class UndoRedoButtonsWidget extends AbstractContainerWidget {
 			)
 		);
 
-		this.glowcaseEditBox.setUndoStatusListener(this::updateButtons);
-		this.updateButtons();
+		this.glowcaseEditBox.setUndoRedoButtons(this);
 		this.positionButtons();
 	}
 
@@ -99,13 +104,6 @@ public class UndoRedoButtonsWidget extends AbstractContainerWidget {
 		this.redoButton.setY(this.getY());
 	}
 
-	public void updateButtons() {
-		this.undoButton.active = this.glowcaseEditBox.canUndo();
-		this.undoButton.setColor(this.glowcaseEditBox.canUndo() ? this.activeColor : this.unactiveColor);
-		this.redoButton.active = this.glowcaseEditBox.canRedo();
-		this.redoButton.setColor(this.glowcaseEditBox.canRedo() ? this.activeColor : this.unactiveColor);
-	}
-
 	@Override
 	public void setX(int x) {
 		super.setX(x);
@@ -116,6 +114,16 @@ public class UndoRedoButtonsWidget extends AbstractContainerWidget {
 	public void setY(int y) {
 		super.setY(y);
 		this.positionButtons();
+	}
+
+	public void setUndoActive(boolean active) {
+		this.undoButton.active = active;
+		this.undoButton.setColor(active ? this.activeColor : this.unactiveColor);
+	}
+
+	public void setRedoActive(boolean active) {
+		this.redoButton.active = active;
+		this.redoButton.setColor(active ? this.activeColor : this.unactiveColor);
 	}
 
 	@Override
