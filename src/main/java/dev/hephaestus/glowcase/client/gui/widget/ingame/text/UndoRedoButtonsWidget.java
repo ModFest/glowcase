@@ -86,9 +86,9 @@ public class UndoRedoButtonsWidget extends AbstractContainerWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		this.undoButton.extractRenderState(graphics, mouseX, mouseY, a);
-		this.redoButton.extractRenderState(graphics, mouseX, mouseY, a);
+	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
+		this.undoButton.extractRenderState(graphics);
+		this.redoButton.extractRenderState(graphics);
 	}
 
 	@Override
