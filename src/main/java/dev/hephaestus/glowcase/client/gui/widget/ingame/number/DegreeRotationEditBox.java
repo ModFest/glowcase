@@ -2,10 +2,10 @@ package dev.hephaestus.glowcase.client.gui.widget.ingame.number;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
@@ -48,13 +48,13 @@ public class DegreeRotationEditBox extends NumberEditBox.FloatEditBox {
 	}
 
 	@Override
-	public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		long timeIdling = Util.getMillis() - this.idleTime;
 		if (this.isFocused() && this.getValue().equals("0.0") && timeIdling >= IDLE_TIME_UNTIL_CREATURE_OF_WHIMSY_VISITS) {
 			timeIdling -= IDLE_TIME_UNTIL_CREATURE_OF_WHIMSY_VISITS;
 			if (this.isBordered()) { // Draw background from super.extractWidgetRenderState()
 				Identifier sprite = SPRITES.get(this.isActive(), this.isFocused());
-				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, this.getX(), this.getY(), this.getWidth(), this.getHeight());
+				graphics.blitSprite(GuiPipeline.TEXTURED, sprite, this.getX(), this.getY(), this.getWidth(), this.getHeight());
 			}
 
 			int face;
@@ -83,7 +83,7 @@ public class DegreeRotationEditBox extends NumberEditBox.FloatEditBox {
 			return;
 		}
 
-		super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+		super.extractWidgetRenderState(graphics);
 
 		if (this.isFocused() || this.getValue().isBlank()) return;
 		int textX = this.getX() + this.font.width(this.getValue().substring(this.displayPos)) + 4;

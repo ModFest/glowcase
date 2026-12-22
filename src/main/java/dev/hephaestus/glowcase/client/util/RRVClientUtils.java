@@ -8,9 +8,7 @@ import cc.cassian.rrv.common.overlay.itemlist.view.ItemViewOverlay;
 import dev.hephaestus.glowcase.util.RequiresRRVLoaded;
 import java.util.concurrent.atomic.AtomicReference;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.resources.Identifier;
 
 public class RRVClientUtils {
@@ -46,7 +44,7 @@ public class RRVClientUtils {
 		recipe.addWidgets(glowcaseWidgetHolder);*/
 	}
 
-	public static void renderEmiRecipe(RequiresRRVLoaded widgetHolder, GuiGraphicsExtractor context, float delta) {
+	public static void renderEmiRecipe(RequiresRRVLoaded widgetHolder, GuiGraphicsExtractor context) {
 		/*GlowcaseWidgetHolder holder = (GlowcaseWidgetHolder) widgetHolder;
 
 		for (Widget widget : holder.getWidgets()) {

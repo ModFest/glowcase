@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class LockCodeMixin {
 	@SuppressWarnings("EqualsBetweenInconvertibleTypes")
 	@Inject(at = @At("HEAD"), method = "unlocksWith", cancellable = true)
-	private void canOpen(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
+	private void canOpen(ItemStack itemStack, CallbackInfoReturnable<Boolean> cir) {
 		if (LockItem.CONTAINER_LOCK.equals(this)) {
 			cir.setReturnValue(false);
 		}

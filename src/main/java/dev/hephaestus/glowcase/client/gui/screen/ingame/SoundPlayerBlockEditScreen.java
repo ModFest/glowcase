@@ -58,7 +58,7 @@ public class SoundPlayerBlockEditScreen extends BlockEditorScreen<SoundPlayerBlo
 		this.soundId.setValue(blockEntity.soundId.toString());
 		this.addRenderableWidget(soundId);
 
-		this.categoryButton = new Button.Builder(Component.translatableEscape(
+		this.categoryButton = Button.builder(Component.translatableEscape(
 			"gui.glowcase.sound_category",
 			this.blockEntity.category.getName()
 		), (action) -> {
@@ -70,7 +70,7 @@ public class SoundPlayerBlockEditScreen extends BlockEditorScreen<SoundPlayerBlo
 		}).bounds(width / 10, height / 2 - 60, (4 * width / 10) - 6, 20).build();
 		this.addRenderableWidget(this.categoryButton);
 
-		this.cancelOthersButton = new Button.Builder(
+		this.cancelOthersButton = Button.builder(
 			Component.nullToEmpty(Boolean.toString(blockEntity.cancelOthers)),
 			(action) -> {
 				blockEntity.cancelOthers = !blockEntity.cancelOthers;
@@ -121,7 +121,7 @@ public class SoundPlayerBlockEditScreen extends BlockEditorScreen<SoundPlayerBlo
 		this.distance.setFilter(InputFilters::realNumber);
 		this.addRenderableWidget(this.distance);
 
-		this.relativeButton = new Button.Builder(Component.translatableEscape(
+		this.relativeButton = Button.builder(Component.translatableEscape(
 			"gui.glowcase.sound_positioning",
 			blockEntity.relative
 		), (_) -> {
@@ -149,8 +149,8 @@ public class SoundPlayerBlockEditScreen extends BlockEditorScreen<SoundPlayerBlo
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 
 		graphics.text(
 			this.minecraft.font,
@@ -209,7 +209,7 @@ public class SoundPlayerBlockEditScreen extends BlockEditorScreen<SoundPlayerBlo
 		);
 
 		// render the list over everything
-		suggestionWidget.extractRenderState(graphics, mouseX, mouseY, delta);
+		suggestionWidget.extractRenderState(graphics);
 	}
 
 	@Override

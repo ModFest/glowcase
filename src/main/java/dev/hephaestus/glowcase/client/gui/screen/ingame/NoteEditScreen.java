@@ -14,12 +14,12 @@ import eu.pb4.placeholders.api.ParserContext;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Whence;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -213,10 +213,10 @@ public class NoteEditScreen extends TextEditorScreen {
 	public void switchToSigning() {
 		this.signing = true;
 		for (AbstractWidget editingWidget : this.editingWidgets) {
-			editingWidget.visible = false;
+			editingWidget.setVisible(false);
 		}
 		for (AbstractWidget signingWidget : this.signingWidgets) {
-			signingWidget.visible = true;
+			signingWidget.setVisible(true);
 		}
 
 		this.doneAndCancelButton.setMessage(Component.translatable("gui.cancel"));
@@ -229,10 +229,10 @@ public class NoteEditScreen extends TextEditorScreen {
 	public void switchToEditing() {
 		this.signing = false;
 		for (AbstractWidget signingWidget : this.signingWidgets) {
-			signingWidget.visible = false;
+			signingWidget.setVisible(false);
 		}
 		for (AbstractWidget editingWidget : this.editingWidgets) {
-			editingWidget.visible = true;
+			editingWidget.setVisible(true);
 		}
 
 		this.doneAndCancelButton.setMessage(Component.translatable("gui.done"));
@@ -242,8 +242,8 @@ public class NoteEditScreen extends TextEditorScreen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 
 		if (this.signing) {
 			int x = this.glowcaseEditBox.getX();
@@ -257,13 +257,13 @@ public class NoteEditScreen extends TextEditorScreen {
 			graphics.textWithWordWrap(this.font, Component.translatable("gui.glowcase.note.author"), x, y + 63, width, color, false);
 			graphics.textWithWordWrap(this.font, Component.translatable("gui.glowcase.note.required").withStyle(ChatFormatting.RED), x, y + 81, width, color, false);
 		}
-		this.extractColorPicker(graphics, mouseX, mouseY, delta);
+		this.extractColorPicker(graphics);
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+	public void extractBackground(GuiGraphicsExtractor context) {
 		this.extractTransparentBackground(context);
-		context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, width / 2 - BG_WIDTH / 2, height / 2 - BG_HEIGHT / 2, 0, 0, BG_WIDTH, BG_HEIGHT, BG_SIZE, BG_SIZE);
+		context.blit(GuiPipeline.TEXTURED, TEXTURE, width / 2 - BG_WIDTH / 2, height / 2 - BG_HEIGHT / 2, 0, 0, BG_WIDTH, BG_HEIGHT, BG_SIZE, BG_SIZE);
 	}
 
 	@Override

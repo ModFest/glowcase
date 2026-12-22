@@ -5,7 +5,6 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 
 public abstract class GlowcaseScreen extends Screen {
@@ -25,7 +24,7 @@ public abstract class GlowcaseScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
+	public void extractBackground(GuiGraphicsExtractor graphics) {
 		this.extractTransparentBackground(graphics);
 		this.extractBlurredBackground(graphics);
 	}
@@ -48,8 +47,8 @@ public abstract class GlowcaseScreen extends Screen {
 		this.maxScrollX = Math.max(maxScrollX, 0);
 		this.maxScrollY = Math.max(maxScrollY, 0);
 
-		final int newOffsetX = Mth.clamp(this.scrollOffsetX, 0, this.maxScrollX);
-		final int newOffsetY = Mth.clamp(this.scrollOffsetY, 0, this.maxScrollY);
+		final int newOffsetX = Math.clamp(this.scrollOffsetX, 0, this.maxScrollX);
+		final int newOffsetY = Math.clamp(this.scrollOffsetY, 0, this.maxScrollY);
 
 		if (useDeltaOffset) {
 			this.offsetWidgets(
@@ -80,8 +79,8 @@ public abstract class GlowcaseScreen extends Screen {
 	}
 
 	protected boolean scrollElements(double scrollX, double scrollY) {
-		int newOffsetX = Mth.clamp(this.scrollOffsetX - (int) (scrollX * 20), 0, this.maxScrollX);
-		int newOffsetY = Mth.clamp(this.scrollOffsetY - (int) (scrollY * 20), 0, this.maxScrollY);
+		int newOffsetX = Math.clamp(this.scrollOffsetX - (int) (scrollX * 20), 0, this.maxScrollX);
+		int newOffsetY = Math.clamp(this.scrollOffsetY - (int) (scrollY * 20), 0, this.maxScrollY);
 		if (newOffsetX != this.scrollOffsetX || newOffsetY != this.scrollOffsetY) {
 			// TODO: consider using absolutes rather than relative?
 			this.offsetWidgets(this.scrollOffsetX - newOffsetX, this.scrollOffsetY - newOffsetY);

@@ -2,7 +2,6 @@ package dev.hephaestus.glowcase;
 
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -13,15 +12,17 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.commands.arguments.blocks.BlockInput;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.coordinates.Coordinates;
 import net.minecraft.commands.arguments.coordinates.LocalCoordinates;
 import net.minecraft.commands.arguments.coordinates.WorldCoordinate;
 import net.minecraft.commands.arguments.coordinates.WorldCoordinates;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.chat.Component;
@@ -55,7 +56,7 @@ class DevCommands {
 					.suggests((context, builder) -> {
 						Vec3 position = context.getSource().getPosition();
 						RenderSectionPos pos = RenderSectionPos.fromVec3i(BlockPos.containing(position));
-						return SharedSuggestionProvider.suggest(List.of(pos.toCommandString()), builder);
+						return SuggestionContext.suggest(List.of(pos.toCommandString()), builder);
 					})
 					.executes(context -> {
 						var source = context.getSource();
@@ -64,7 +65,9 @@ class DevCommands {
 						BlockPos pos;
 						if (coordinates instanceof WorldCoordinates(WorldCoordinate x, WorldCoordinate y, WorldCoordinate z)) {
 							pos = BlockPos.containing(x.get(sourcePos.x), y.get(sourcePos.y), z.get(sourcePos.z));
-						} else if (coordinates instanceof LocalCoordinates lc){
+						} else if (coordinates instanceof LocalCoordinates.XYZ lc){
+							pos = BlockPos.containing(lc.apply(sourcePos, source.getRotation()));
+						} else if (coordinates instanceof LocalCoordinates.XZ lc){
 							pos = BlockPos.containing(lc.apply(sourcePos, source.getRotation()));
 						} else {
 							throw new IllegalStateException("Invalid input");
@@ -84,8 +87,10 @@ class DevCommands {
 					BlockPos pos;
 					if (coordinates instanceof WorldCoordinates(WorldCoordinate x, WorldCoordinate y, WorldCoordinate z)) {
 						pos = BlockPos.containing(x.get(sourcePos.x), y.get(sourcePos.y), z.get(sourcePos.z));
-					} else if (coordinates instanceof LocalCoordinates localCoords) {
-						pos = BlockPos.containing(localCoords.apply(sourcePos, source.getRotation()));
+					} else if (coordinates instanceof LocalCoordinates.XYZ lc){
+						pos = BlockPos.containing(lc.apply(sourcePos, source.getRotation()));
+					} else if (coordinates instanceof LocalCoordinates.XZ lc){
+						pos = BlockPos.containing(lc.apply(sourcePos, source.getRotation()));
 					} else {
 						throw new IllegalStateException("Invalid input");
 					}
@@ -102,17 +107,17 @@ class DevCommands {
 
 	private static void copyFill(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("copyfill")
-			.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+			.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 			.then(Commands.argument("from", BlockPosArgument.blockPos())
 				.then(Commands.argument("to", BlockPosArgument.blockPos())
 					.then(Commands.argument("source", BlockPosArgument.blockPos())
-						.then(Commands.argument("strict", BoolArgumentType.bool())
+						.then(Commands.argument("strict", BooleanArgument.bool())
 							.executes(context -> {
 								CommandSourceStack source = context.getSource();
 								BlockPos sourcePos = BlockPosArgument.getLoadedBlockPos(context, "source");
 								ServerLevel level = source.getLevel();
 								BlockState blockState = level.getBlockState(sourcePos);
-								var nbt = DataFlow.nullable(level.getBlockEntity(sourcePos), blockEntity -> blockEntity.saveWithoutMetadata(source.registryAccess()));
+								var nbt = DataFlow.nullable(level.getBlockEntity(sourcePos), blockEntity -> blockEntity.saveWithoutMetadata(source.getLevel().registryAccess()));
 								BlockInput input = new BlockInput(blockState, new HashSet<>(blockState.getProperties()), nbt);
 								return fillBlocks(
 									source,
@@ -121,7 +126,7 @@ class DevCommands {
 										BlockPosArgument.getLoadedBlockPos(context, "to")
 									),
 									input,
-									BoolArgumentType.getBool(context, "strict")
+									BooleanArgument.getBool(context, "strict")
 								);
 							})
 						)
@@ -150,34 +155,30 @@ class DevCommands {
 
 			List<UpdatedPosition> updatePositions = Lists.<UpdatedPosition>newArrayList();
 			ServerLevel level = source.getLevel();
-			if (level.isDebug()) {
+			int count = 0;
+
+			for (BlockPos pos : BlockPos.betweenClosed(region.minX(), region.minY(), region.minZ(), region.maxX(), region.maxY(), region.maxZ())) {
+				BlockState oldState = level.getBlockState(pos);
+
+				if (target != null && target.place(level, pos, 2 | (strict ? 816 : 256))) {
+					if (!strict) {
+						updatePositions.add(new UpdatedPosition(pos.immutable(), oldState));
+					}
+
+					count++;
+				}
+			}
+
+			for (UpdatedPosition updatedPosition : updatePositions) {
+				level.updateNeighboursOnBlockSet(updatedPosition.pos, updatedPosition.oldState);
+			}
+
+			if (count == 0) {
 				throw ERROR_FAILED.create();
 			} else {
-				int count = 0;
-
-				for (BlockPos pos : BlockPos.betweenClosed(region.minX(), region.minY(), region.minZ(), region.maxX(), region.maxY(), region.maxZ())) {
-					BlockState oldState = level.getBlockState(pos);
-
-					if (target != null && target.place(level, pos, 2 | (strict ? 816 : 256))) {
-						if (!strict) {
-							updatePositions.add(new UpdatedPosition(pos.immutable(), oldState));
-						}
-
-						count++;
-					}
-				}
-
-				for (UpdatedPosition updatedPosition : updatePositions) {
-					level.updateNeighboursOnBlockSet(updatedPosition.pos, updatedPosition.oldState);
-				}
-
-				if (count == 0) {
-					throw ERROR_FAILED.create();
-				} else {
-					int finalCount = count;
-					source.sendSuccess(() -> Component.translatable("commands.fill.success", finalCount), true);
-					return count;
-				}
+				int finalCount = count;
+				source.sendSuccess(() -> Component.translatable("commands.fill.success", finalCount), true);
+				return count;
 			}
 		}
 	}

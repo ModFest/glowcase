@@ -87,8 +87,8 @@ public abstract class DisplayBlockEditScreen extends BlockEditorScreen<DisplayBl
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		final int height = -this.font.lineHeight - 1; // 7
 		graphics.text(this.font, Components.scale, 10, this.scaleField.getY() + height, 0xFFFFFFFF);
 		graphics.text(this.font, Components.offset, 10, this.offsetField.getY() + height, 0xFFFFFFFF);

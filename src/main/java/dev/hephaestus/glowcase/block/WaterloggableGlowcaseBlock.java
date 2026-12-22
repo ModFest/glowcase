@@ -17,7 +17,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import org.jetbrains.annotations.Nullable;
@@ -49,7 +48,7 @@ public abstract class WaterloggableGlowcaseBlock extends GlowcaseBlock implement
 
 	@Override
 	protected FluidState getFluidState(final BlockState state) {
-		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
 	}
 
 	@Override
@@ -72,7 +71,7 @@ public abstract class WaterloggableGlowcaseBlock extends GlowcaseBlock implement
 	}
 
 	@Override
-	public boolean canPlaceLiquid(@Nullable LivingEntity filler, BlockGetter world, BlockPos pos, BlockState state, Fluid fluid) {
+	public boolean canPlaceLiquid(@Nullable LivingEntity filler, BlockGetter world, BlockPos pos, BlockState state, FluidState fluid) {
 		return GlowcaseBlock.canEditGlowcase(filler, pos) && SimpleWaterloggedBlock.super.canPlaceLiquid(filler, world, pos, state, fluid);
 	}
 }

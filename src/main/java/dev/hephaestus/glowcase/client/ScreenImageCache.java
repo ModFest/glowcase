@@ -6,8 +6,9 @@ import com.mojang.renderpearl.api.textures.GpuTexture;
 import dev.hephaestus.glowcase.Glowcase;
 import dev.hephaestus.glowcase.client.util.HTTPException;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
 import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
@@ -258,12 +259,12 @@ public class ScreenImageCache {
 					height = nativeImage.getHeight();
 
 					String imageHash = Integer.toHexString(nativeImage.hashCode());
-					DynamicTexture nativeTexture = new DynamicTexture(() -> imageHash, nativeImage);
+					var nativeTexture = TextureResources.from2dImage(() -> imageHash, nativeImage);
 
 					// Register image as texture
 					TextureManager textureManager = Minecraft.getInstance().getTextureManager();
 					this.texture = Glowcase.id("glowcase/img", imageHash);
-					textureManager.register(this.texture, nativeTexture);
+					textureManager.registerProvider(this.texture, new ExternalTextureProvider(nativeTexture));
 
 					return 200;
 				}).join();
@@ -291,7 +292,7 @@ public class ScreenImageCache {
 				return UNSUPPORTED_IMAGE_FORMAT;
 			}
 
-			GpuTexture raw = Minecraft.getInstance().getTextureManager().getTexture(texture).getTexture();
+			GpuTexture raw = Minecraft.getInstance().getTextureManager().getTexture(texture).textureView().texture();
 
 			return new ScreenTexture(texture,
 				raw.getWidth(0),

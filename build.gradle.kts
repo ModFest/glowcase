@@ -75,6 +75,10 @@ loom {
 	accessWidenerPath.set(file("src/main/resources/glowcase.classtweaker"))
 
 	runs {
+		configureEach {
+			preferGradleTask = false
+		}
+
 		val clientMixinSwap = register("clientMixinSwap") {
 			client()
 			ideConfigGenerated(true)

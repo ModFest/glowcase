@@ -1,6 +1,5 @@
 package dev.hephaestus.glowcase.client.gui.widget.ingame.color.picker;
 
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -49,7 +48,7 @@ public class PickerArea {
 		if (this.hasMouseDown) {
 			// Assume horizontal / x movement is possible
 			if (this.xLerpSetter != null) {
-				this.thumbX = (int) Mth.clamp(mouseX, this.getX(), this.getX2());
+				this.thumbX = (int) Math.clamp(mouseX, this.getX(), this.getX2());
 
 				float xLerp = calcLerp(mouseX, this.getX(), this.getX2());
 				this.xLerpSetter.set(xLerp);
@@ -57,7 +56,7 @@ public class PickerArea {
 
 			// Assume vertical / y movement is possible
 			if (this.yLerpSetter != null) {
-				this.thumbY = (int) Mth.clamp(mouseY, this.getY(), this.getY2());
+				this.thumbY = (int) Math.clamp(mouseY, this.getY(), this.getY2());
 
 				float yLerp = calcLerp(mouseY, this.getY(), this.getY2());
 				this.yLerpSetter.set(yLerp);
@@ -85,15 +84,15 @@ public class PickerArea {
 		if (mousePos < minPos) return 0f;
 		if (mousePos > maxPos) return 1f;
 		float width = maxPos - minPos;
-		return Mth.clamp(((float) mousePos - minPos) / width, 0f, 1f);
+		return Math.clamp(((float) mousePos - minPos) / width, 0f, 1f);
 	}
 
 	public void lerpThumbX(float lerp) {
-		this.thumbX = (int) Mth.clamp(this.getX() + (this.getWidth() * lerp), this.getX(), this.getX2());
+		this.thumbX = (int) Math.clamp(this.getX() + (this.getWidth() * lerp), this.getX(), this.getX2());
 	}
 
 	public void lerpThumbY(float lerp) {
-		this.thumbY = (int) Mth.clamp(this.getY() + (this.getHeight() * lerp), this.getY(), this.getY2());
+		this.thumbY = (int) Math.clamp(this.getY() + (this.getHeight() * lerp), this.getY(), this.getY2());
 	}
 
 	// region Getters & Setters

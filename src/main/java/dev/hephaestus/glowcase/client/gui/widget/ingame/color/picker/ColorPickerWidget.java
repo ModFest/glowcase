@@ -9,6 +9,7 @@ import dev.hephaestus.glowcase.client.util.ColorUtil;
 import dev.hephaestus.glowcase.client.util.GuiGraphicsUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -16,7 +17,6 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -157,25 +157,25 @@ public class ColorPickerWidget extends AbstractButton {
 
 	// region R.E.P.O - Render, Extract, and Position Operations
 	@Override
-	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	protected void extractContents(GuiGraphicsExtractor graphics) {
 		// Background
-		graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND_TEXTURE, this.getX(), this.getY(), 0, 0, this.getWidth(), this.getHeight(), 32, 32);
+		graphics.blit(GuiPipeline.TEXTURED, BACKGROUND_TEXTURE, this.getX(), this.getY(), 0, 0, this.getWidth(), this.getHeight(), 32, 32);
 
 		// Render areas
 		this.extractPreviewArea(this.previewArea, graphics);
-		this.extractSatValueArea(this.satValueArea, graphics, mouseX, mouseY);
-		this.extractHueArea(this.hueArea, graphics, mouseX, mouseY);
-		if (showAlpha) this.extractAlphaArea(this.alphaArea, graphics, mouseX, mouseY);
+		this.extractSatValueArea(this.satValueArea, graphics);
+		this.extractHueArea(this.hueArea, graphics);
+		if (showAlpha) this.extractAlphaArea(this.alphaArea, graphics);
 		for (PickerPreset preset : this.formattingPresetAreas) {
-			this.extractPresetArea(preset, graphics, false, mouseX, mouseY);
+			this.extractPresetArea(preset, graphics, false);
 		}
 		if (showAlpha) {
 			for (PickerPreset preset : this.alphaPresetAreas) {
-				this.extractPresetArea(preset, graphics, true, mouseX, mouseY);
+				this.extractPresetArea(preset, graphics, true);
 			}
 		}
 		for (PickerButton button : buttonAreas) {
-			this.extractButtonArea(button, graphics, mouseX, mouseY);
+			this.extractButtonArea(button, graphics);
 		}
 
 		// Render thumbs (to ensure they are above everything despite overlaps)
@@ -191,43 +191,43 @@ public class ColorPickerWidget extends AbstractButton {
 		graphics.fill(area.getX(), area.getY(), area.getX2(), area.getY2(), this.getColor());
 	}
 
-	public void extractSatValueArea(PickerArea area, GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+	public void extractSatValueArea(PickerArea area, GuiGraphicsExtractor graphics) {
 		// White to current hue, left to right
 		GuiGraphicsUtil.extractHorizontalGradient(graphics, area.getX(), area.getY(), area.getX2(), area.getY2(), ColorUtil.WHITE, this.getHueColor());
 		// Transparent to black, top to bottom
 		graphics.fillGradient(area.getX(), area.getY(), area.getX2(), area.getY2(), ColorUtil.TRANSPARENT, ColorUtil.BLACK);
 		// Outline
-		if (area.shouldOutline(mouseX, mouseY)) {
+		if (area.shouldOutline(graphics.mouseX(), graphics.mouseY())) {
 			graphics.outline(area.getX(), area.getY(), area.getWidth(), area.getHeight(), ColorUtil.WHITE);
 			graphics.requestCursor(CursorTypes.POINTING_HAND);
 		}
 	}
 
-	public void extractHueArea(PickerArea area, GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+	public void extractHueArea(PickerArea area, GuiGraphicsExtractor graphics) {
 		// Hue gradient, starting and ending on red
 		GuiGraphicsUtil.extractHueGradient(graphics, area.getX(), area.getY(), area.getX2(), area.getY2());
 		// Outline
-		if (area.shouldOutline(mouseX, mouseY)) {
+		if (area.shouldOutline(graphics.mouseX(), graphics.mouseY())) {
 			graphics.outline(area.getX(), area.getY(), area.getWidth(), area.getHeight(), ColorUtil.WHITE);
 			graphics.requestCursor(CursorTypes.POINTING_HAND);
 		}
 	}
 
-	public void extractAlphaArea(PickerArea area, GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+	public void extractAlphaArea(PickerArea area, GuiGraphicsExtractor graphics) {
 		// Alpha background texture
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ALPHA_SLIDER_TEXTURE, area.getX(), area.getY(), area.getWidth(), area.getHeight());
+		graphics.blitSprite(GuiPipeline.TEXTURED, ALPHA_SLIDER_TEXTURE, area.getX(), area.getY(), area.getWidth(), area.getHeight());
 		// Transparent to current color, left to right
 		GuiGraphicsUtil.extractHorizontalGradient(graphics, area.getX(), area.getY(), area.getX2(), area.getY2(), ColorUtil.TRANSPARENT, this.getColorNoAlpha());
 		// Outline
-		if (area.shouldOutline(mouseX, mouseY)) {
+		if (area.shouldOutline(graphics.mouseX(), graphics.mouseY())) {
 			graphics.outline(area.getX(), area.getY(), area.getWidth(), area.getHeight(), ColorUtil.WHITE);
 			graphics.requestCursor(CursorTypes.POINTING_HAND);
 		}
 	}
 
-	public void extractPresetArea(PickerPreset preset, GuiGraphicsExtractor graphics, boolean alphaPreset, int mouseX, int mouseY) {
+	public void extractPresetArea(PickerPreset preset, GuiGraphicsExtractor graphics, boolean alphaPreset) {
 		// Alpha background texture (if needed)
-		if (alphaPreset) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ALPHA_PRESET_TEXTURE, preset.getX(), preset.getY(), preset.getWidth(), preset.getHeight());
+		if (alphaPreset) graphics.blitSprite(GuiPipeline.TEXTURED, ALPHA_PRESET_TEXTURE, preset.getX(), preset.getY(), preset.getWidth(), preset.getHeight());
 		graphics.fill(preset.getX(), preset.getY(), preset.getX2(), preset.getY2(), preset.getPresetColor());
 		// Alpha preset tooltip
 		if (alphaPreset) {
@@ -236,15 +236,15 @@ public class ColorPickerWidget extends AbstractButton {
 			graphics.text(Minecraft.getInstance().font, hex, preset.getX() + 1, preset.getY() + 7, ColorUtil.WHITE);
 		}
 		// Outline
-		if (preset.shouldOutline(mouseX, mouseY)) {
+		if (preset.shouldOutline(graphics.mouseX(), graphics.mouseY())) {
 			graphics.outline(preset.getX(), preset.getY(), preset.getWidth(), preset.getHeight(), ColorUtil.WHITE);
 			graphics.requestCursor(CursorTypes.POINTING_HAND);
 		}
 	}
 
-	public void extractButtonArea(PickerButton button, GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, button.getTexture(mouseX, mouseY), button.getX() - button.getPadX(), button.getY() - button.getPadY(), button.getWidth() + button.getPadScale(), button.getHeight() + button.getPadScale());
-		if (button.isMouseOver(mouseX, mouseY)) graphics.requestCursor(CursorTypes.POINTING_HAND);
+	public void extractButtonArea(PickerButton button, GuiGraphicsExtractor graphics) {
+		graphics.blitSprite(GuiPipeline.TEXTURED, button.getTexture(graphics.mouseX(), graphics.mouseY()), button.getX() - button.getPadX(), button.getY() - button.getPadY(), button.getWidth() + button.getPadScale(), button.getHeight() + button.getPadScale());
+		if (button.isMouseOver(graphics.mouseX(), graphics.mouseY())) graphics.requestCursor(CursorTypes.POINTING_HAND);
 	}
 
 	public void extractThumb(GuiGraphicsExtractor graphics, int thumbX, int thumbY, int thumbWidth, int thumbHeight, int thumbColor) {
@@ -260,7 +260,7 @@ public class ColorPickerWidget extends AbstractButton {
 		int x2 = thumbX + halfWidth;
 		int y2 = thumbY + halfHeight;
 
-		if (alphaBackground) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ALPHA_THUMB_TEXTURE, x, y, thumbWidth, thumbHeight);
+		if (alphaBackground) graphics.blitSprite(GuiPipeline.TEXTURED, ALPHA_THUMB_TEXTURE, x, y, thumbWidth, thumbHeight);
 		graphics.fill(x, y, x2, y2, thumbColor);
 		graphics.outline(x, y, thumbWidth, thumbHeight, ColorUtil.WHITE);
 	}

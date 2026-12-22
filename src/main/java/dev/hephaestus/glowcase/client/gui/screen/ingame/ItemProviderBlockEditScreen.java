@@ -35,7 +35,7 @@ public class ItemProviderBlockEditScreen extends BlockEditorScreen<ItemProviderB
 				this.blockEntity.getGivesItem()
 			));
 			this.cooldownWidget.setVisible(this.blockEntity.getGivesItem() == ItemProviderBlockEntity.GivesItem.TIMED);
-			this.secondsLabel.visible = this.blockEntity.getGivesItem() == ItemProviderBlockEntity.GivesItem.TIMED;
+			this.secondsLabel.setVisible(this.blockEntity.getGivesItem() == ItemProviderBlockEntity.GivesItem.TIMED);
 			if (this.blockEntity.getGivesItem() == ItemProviderBlockEntity.GivesItem.TIMED && (this.cooldownWidget.getValue()
 																								   .isBlank() || this.cooldownWidget.getValue()
 																								   .equals("0")))
@@ -49,7 +49,7 @@ public class ItemProviderBlockEditScreen extends BlockEditorScreen<ItemProviderB
 		this.cooldownWidget.setVisible(this.blockEntity.getGivesItem() == ItemProviderBlockEntity.GivesItem.TIMED);
 
 		this.secondsLabel = new StringWidget(width / 2 + 30, height / 2 + 5, 10, 20, Component.nullToEmpty("s"), this.font);
-		this.secondsLabel.visible = this.blockEntity.getGivesItem() == ItemProviderBlockEntity.GivesItem.TIMED;
+		this.secondsLabel.setVisible(this.blockEntity.getGivesItem() == ItemProviderBlockEntity.GivesItem.TIMED);
 
 		this.addRenderableWidget(this.givesItemButton);
 		this.addRenderableWidget(this.cooldownWidget);

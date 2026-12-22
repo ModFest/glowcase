@@ -19,7 +19,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NullMarked;
@@ -57,7 +56,7 @@ public class TextBlockEntityRenderer implements BakedBlockEntityRenderer<TextBlo
 			if (offset.z() - (offset.z() % 0.01D) == 0.D) {
 				return 0.01F;
 			}
-			return Mth.clamp((float) offset.z(), -0.4F, 0.4F);
+			return Math.clamp((float) offset.z(), -0.4F, 0.4F);
 		}
 	}
 

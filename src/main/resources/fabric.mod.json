@@ -22,7 +22,7 @@
 	],
 	"accessWidener": "${modId}.classtweaker",
 	"depends": {
-		"minecraft": ">=${mc}",
+		"minecraft": "${mc}",
 		"fabricloader": ">=${fl}",
 		"fabric-api": ">=${fapi}",
 		"placeholder-api": ">=${placeholder}"

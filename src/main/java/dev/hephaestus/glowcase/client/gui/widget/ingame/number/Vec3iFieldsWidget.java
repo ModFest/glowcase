@@ -138,10 +138,10 @@ public class Vec3iFieldsWidget extends AbstractContainerWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		xEditBox.extractRenderState(graphics, mouseX, mouseY, delta);
-		yEditBox.extractRenderState(graphics, mouseX, mouseY, delta);
-		zEditBox.extractRenderState(graphics, mouseX, mouseY, delta);
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+		xEditBox.extractRenderState(graphics);
+		yEditBox.extractRenderState(graphics);
+		zEditBox.extractRenderState(graphics);
 	}
 
 	@Override

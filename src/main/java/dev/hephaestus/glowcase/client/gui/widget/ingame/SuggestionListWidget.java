@@ -135,7 +135,7 @@ public class SuggestionListWidget<T> extends AbstractWidget {
 	}
 
 	@Override
-	public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		if (suggestions.isEmpty()) return;
 
 		if (focusedWidget != null && !focusedWidget.isFocused()) {
@@ -189,7 +189,7 @@ public class SuggestionListWidget<T> extends AbstractWidget {
 			int suggestionY = y + i * adjustedLineHeight;
 
 			// highlight hovered suggestion
-			boolean hover = mouseX >= x && mouseX <= x + listWidth && mouseY >= suggestionY && mouseY < suggestionY + adjustedLineHeight;
+			boolean hover = graphics.mouseX() >= x && graphics.mouseX() <= x + listWidth && graphics.mouseY() >= suggestionY && graphics.mouseY() < suggestionY + adjustedLineHeight;
 			if (hover || suggestionIndex == selectedItem) {
 				graphics.fill(x, suggestionY, x + listWidth, suggestionY + adjustedLineHeight, 0xFF217C08);
 				drawOutline(graphics, x, suggestionY, listWidth, adjustedLineHeight, 0xFFFFFFFF);

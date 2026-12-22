@@ -1,6 +1,5 @@
 package dev.hephaestus.glowcase.client.gui.widget.ingame.slider;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import dev.hephaestus.glowcase.client.gui.widget.ingame.GlowcaseEditBox;
 import dev.hephaestus.glowcase.client.gui.widget.ingame.number.NumberEditBox;
 import dev.hephaestus.glowcase.util.InputFilters;
@@ -68,14 +67,14 @@ public class EditableSliderWidget extends AbstractSliderButton {
 	}
 
 	@Override
-	public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
-		if (this.editing) this.editBox.extractRenderState(graphics, mouseX, mouseY, a);
+	public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+		super.extractWidgetRenderState(graphics);
+		if (this.editing) this.editBox.extractRenderState(graphics);
 	}
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) { // If right-clicked
+		if (event.button() == 3) { // If right-clicked
 			this.editing = true;
 			this.editBox.setValue(String.valueOf(this.displayedValue));
 			this.editBox.mouseClicked(event, doubleClick);
@@ -135,7 +134,7 @@ public class EditableSliderWidget extends AbstractSliderButton {
 	}
 
 	public void updateValue(float newValue) {
-		this.value = Mth.clamp(newValue, 0, 1);
+		this.value = Math.clamp(newValue, 0, 1);
 		this.updateMessage();
 	}
 

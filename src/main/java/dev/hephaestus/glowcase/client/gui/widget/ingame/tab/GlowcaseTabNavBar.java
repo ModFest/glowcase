@@ -1,12 +1,12 @@
 package dev.hephaestus.glowcase.client.gui.widget.ingame.tab;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
@@ -101,9 +101,9 @@ public class GlowcaseTabNavBar extends AbstractWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		graphics.blit(
-			RenderPipelines.GUI_TEXTURED, Screen.HEADER_SEPARATOR,
+			GuiPipeline.TEXTURED, Screen.HEADER_SEPARATOR,
 			0, this.tabButtonHeight,
 			0, 0,
 			this.tabButtons.getFirst().getX(), 2,
@@ -111,7 +111,7 @@ public class GlowcaseTabNavBar extends AbstractWidget {
 		);
 		int afterLastTab = this.tabButtons.getLast().getRight();
 		graphics.blit(
-			RenderPipelines.GUI_TEXTURED, Screen.HEADER_SEPARATOR,
+			GuiPipeline.TEXTURED, Screen.HEADER_SEPARATOR,
 			afterLastTab, this.tabButtonHeight,
 			0, 0,
 			this.width, 2,
@@ -120,7 +120,7 @@ public class GlowcaseTabNavBar extends AbstractWidget {
 
 		if (this.height != this.tabButtonHeight) { // Render footer if not collapsed
 			graphics.blit(
-				RenderPipelines.GUI_TEXTURED, Screen.FOOTER_SEPARATOR,
+				GuiPipeline.TEXTURED, Screen.FOOTER_SEPARATOR,
 				0, this.getHeight() + this.widgetAreaPadding,
 				0, 0,
 				this.width, 2,
@@ -129,7 +129,7 @@ public class GlowcaseTabNavBar extends AbstractWidget {
 		}
 
 		for (GlowcaseTabButton tabButton : this.tabButtons) {
-			tabButton.extractRenderState(graphics, mouseX, mouseY, a);
+			tabButton.extractRenderState(graphics);
 		}
 	}
 

@@ -24,7 +24,7 @@ public class GlowcaseTab {
 
 	public void toggleWidgets(boolean visible) {
 		this.widgets.forEach(widget -> {
-			widget.visible = visible;
+			widget.setVisible(visible);
 		});
 	}
 }

@@ -15,7 +15,7 @@ import net.minecraft.client.input.MouseButtonEvent;
  * <ol type="0">
  *     <li>Implement this interface, and return a private ColorPickerWidget in {@link ColorPickerIncludedScreen#getColorPickerWidget()}.</li>
  *     <li>Initialize your ColorPickerWidget in {@link Screen#init()} via {@link ColorPickerWidget#builder(ColorPickerIncludedScreen)}. You do *not* need to add it as a renderableWidget.</li>
- *     <li>Include {@link ColorPickerIncludedScreen#extractColorPicker(GuiGraphicsExtractor, int, int, float)} at the very bottom of {@link Screen#extractRenderState(GuiGraphicsExtractor, int, int, float)} to ensure it renders atop of everything else.</li>
+ *     <li>Include {@link ColorPickerIncludedScreen#extractColorPicker(GuiGraphicsExtractor)} at the very bottom of {@link Screen#extractRenderState(GuiGraphicsExtractor)} to ensure it renders atop of everything else.</li>
  *     <li>Include {@link ColorPickerIncludedScreen#mouseClickedColorPicker(MouseButtonEvent, boolean)} at the very top of {@link Screen#mouseClicked(MouseButtonEvent, boolean)}, return true if color picker was clicked, otherwise continue with method.</li>
  *     <li>Include {@link ColorPickerIncludedScreen#keyPressedColorPicker(KeyEvent)} at the very top of {@link Screen#keyPressed(KeyEvent)}, return true if color picker key pressed, otherwise continue with method.</li>
  *     <li>Booyah!</li>
@@ -29,8 +29,8 @@ public interface ColorPickerIncludedScreen {
 		return ColorPickerWidget.builder(this).build();
 	}
 
-	default void extractColorPicker(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		this.getColorPickerWidget().extractRenderState(graphics, mouseX, mouseY, delta);
+	default void extractColorPicker(GuiGraphicsExtractor graphics) {
+		this.getColorPickerWidget().extractRenderState(graphics);
 	}
 
 	default boolean mouseClickedColorPicker(MouseButtonEvent event, boolean doubleClick) {
@@ -38,7 +38,7 @@ public interface ColorPickerIncludedScreen {
 		double mouseY = event.y();
 		ColorPickerWidget colorPickerWidget = this.getColorPickerWidget();
 
-		if (colorPickerWidget.isActive() && colorPickerWidget.visible) {
+		if (colorPickerWidget.isActive() && colorPickerWidget.isVisible()) {
 			if (colorPickerWidget.isMouseOver(mouseX, mouseY)) {
 				colorPickerWidget.mouseClicked(event, doubleClick);
 				Screen self = (Screen) this;

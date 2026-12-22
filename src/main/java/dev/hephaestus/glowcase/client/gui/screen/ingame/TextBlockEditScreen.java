@@ -350,10 +350,10 @@ public class TextBlockEditScreen extends TextEditorScreen implements BlockEditor
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
-		this.fontSuggestionWidget.extractRenderState(graphics, mouseX, mouseY, delta);
-		this.extractColorPicker(graphics, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
+		this.fontSuggestionWidget.extractRenderState(graphics);
+		this.extractColorPicker(graphics);
 	}
 
 	@Override

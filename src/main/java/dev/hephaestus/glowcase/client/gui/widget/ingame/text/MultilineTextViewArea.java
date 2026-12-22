@@ -46,7 +46,7 @@ public class MultilineTextViewArea extends AbstractTextAreaWidget {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractContents(GuiGraphicsExtractor graphics) {
 		for (int i = 0; i < this.lines.size(); i++) {
 			Component line = this.lines.get(i);
 			int lineY = this.getY() + this.innerPadding() + i * this.lineHeight;

@@ -3,8 +3,8 @@ package dev.hephaestus.glowcase.client.gui.widget.ingame;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
@@ -32,14 +32,14 @@ public class IconButtonWidget extends Button {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	protected void extractContents(GuiGraphicsExtractor graphics) {
 		if (this.renderBackground) this.extractDefaultSprite(graphics);
 
 		Identifier drawnIcon = this.icon;
-		if(this.hoverIcon != null && this.isMouseOver(mouseX, mouseY)) {
+		if(this.hoverIcon != null && this.isMouseOver(graphics.mouseX(), graphics.mouseY())) {
 			drawnIcon = this.hoverIcon;
 		}
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED,
+		graphics.blitSprite(GuiPipeline.TEXTURED,
 			drawnIcon,
 			this.getX() + (this.width - this.iconWidth) / 2,
 			this.getY() + (this.height - this.iconHeight) / 2,

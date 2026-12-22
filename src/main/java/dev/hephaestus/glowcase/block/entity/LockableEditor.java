@@ -95,7 +95,7 @@ public interface LockableEditor {
 			return false;
 		}
 
-		if (!trySendClose(previousLockHolder, this.getLevel(), this.getBlockPos())) {
+		if (!sendClose(previousLockHolder, this.getLevel(), this.getBlockPos())) {
 			// Impossible challenge: how do you safely close the GUI in a system
 			// that doesn't allow safely closing the GUI over the network?
 			// Added on top of that: Display blocks do not update the server upon closure.
@@ -134,7 +134,7 @@ public interface LockableEditor {
 	 */
 	default @Nullable Player intrudeUnlock() {
 		final @Nullable Player previousLockHolder = this.getLockHolder();
-		trySendClose(previousLockHolder, this.getLevel(), this.getBlockPos());
+		sendClose(previousLockHolder, this.getLevel(), this.getBlockPos());
 		this.setPendingEditor(null);
 		return previousLockHolder;
 	}
@@ -241,39 +241,21 @@ public interface LockableEditor {
 	@CheckReturnValue
 	@Contract("null -> false")
 	private static boolean canSendOpen(Player player) {
-		return player instanceof ServerPlayer serverPlayer && ServerPlayNetworking.canSend(
-			serverPlayer,
-			S2COpenEditor.ID
-		);
+		return player instanceof ServerPlayer;
 	}
 
 	@Contract("null, _, _ -> false")
-	static boolean trySendOpen(Player player, Level level, BlockPos pos) {
+	static boolean sendOpen(Player player, Level level, BlockPos pos) {
 		if (!(player instanceof ServerPlayer serverPlayer)) {
-			return false;
-		}
-		if (!ServerPlayNetworking.canSend(serverPlayer, S2COpenEditor.ID)) {
 			return false;
 		}
 		ServerPlayNetworking.send(serverPlayer, new S2COpenEditor(level.dimension(), pos));
 		return true;
 	}
 
-	@CheckReturnValue
-	@Contract("null -> false")
-	private static boolean canSendClose(Player player) {
-		return player instanceof ServerPlayer serverPlayer && ServerPlayNetworking.canSend(
-			serverPlayer,
-			S2CCloseEditor.ID
-		);
-	}
-
 	@Contract("null, _, _ -> false")
-	static boolean trySendClose(Player player, Level level, BlockPos pos) {
+	static boolean sendClose(Player player, Level level, BlockPos pos) {
 		if (!(player instanceof ServerPlayer serverPlayer)) {
-			return false;
-		}
-		if (!ServerPlayNetworking.canSend(serverPlayer, S2CCloseEditor.ID)) {
 			return false;
 		}
 		ServerPlayNetworking.send(serverPlayer, new S2CCloseEditor(level.dimension(), pos));

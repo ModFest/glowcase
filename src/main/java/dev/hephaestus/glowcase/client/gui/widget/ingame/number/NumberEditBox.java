@@ -10,7 +10,6 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 
 import java.util.function.Consumer;
 
@@ -109,7 +108,7 @@ public abstract class NumberEditBox<T extends Number> extends GlowcaseEditBox {
 	}
 
 	public void playClickSound(SoundManager soundManager) {
-		soundManager.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1f, 0.15f));
+		soundManager.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f, 0.15f));
 	}
 
 	public void updateEditBox() {
@@ -144,14 +143,14 @@ public abstract class NumberEditBox<T extends Number> extends GlowcaseEditBox {
 		@Override
 		public void stepUp(boolean shift, boolean ctrl) {
 			int step = this.getStep(shift, ctrl);
-			this.numberValue = Mth.clamp(this.numberValue + step, this.minValue, this.maxValue);
+			this.numberValue = Math.clamp(this.numberValue + step, this.minValue, this.maxValue);
 			this.updateEditBox();
 		}
 
 		@Override
 		public void stepDown(boolean shift, boolean ctrl) {
 			int step = this.getStep(shift, ctrl);
-			this.numberValue = Mth.clamp(this.numberValue - step, this.minValue, this.maxValue);
+			this.numberValue = Math.clamp(this.numberValue - step, this.minValue, this.maxValue);
 			this.updateEditBox();
 		}
 	}
