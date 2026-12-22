@@ -53,14 +53,17 @@ public class FormattableMultilineTextField extends MultilineTextField {
 	public int selectCursorOverflowX = 0;
 	public TextJustify textAlignment = TextJustify.CENTER;
 
-	// FIXME - Pressing space multiple times creates multiple actions instead of combining them
 	public TextUndoHistory textUndoHistory = new TextUndoHistory();
 	// List of actions that are in progress, e.g. typing before space or deleting before typing again
 	public List<InsertTextUndoAction> activeActions = new ArrayList<>();
+	// Mainly used to update undo/redo button status
 	@Nullable
 	public Runnable undoStatusListener = null;
 	// Used to prevent issues when quickly switching between typing and backspacing
 	public boolean activeActionsHasSelections = false;
+	// Used to group multiple snapshot characters (e.g. spaces) together instead of being multiple separate actions
+	public boolean activeActionsOnlySnapshots = false;
+
 	public boolean trackingInputs = false;
 	// Used for tag inserts to bypassing the normal save activations on tracked inputs
 	public boolean groupingTrackedInputs = false;
@@ -111,6 +114,11 @@ public class FormattableMultilineTextField extends MultilineTextField {
 		if (input.isEmpty() && this.value().isEmpty()) return;
 		if (this.hasLineLimit() && input.contains("\n") && this.getLineCount() >= this.lineLimit) return;
 
+		boolean snapshotCharacter = isSnapshotCharacter(input);
+		if (this.activeActions.isEmpty() && snapshotCharacter) {
+			this.activeActionsOnlySnapshots = true;
+		}
+
 		InsertTextUndoAction action = new InsertTextUndoAction(
 			input, this.getSelectedText(), this.cursor(), this.selectCursor
 		);
@@ -122,17 +130,22 @@ public class FormattableMultilineTextField extends MultilineTextField {
 		} else if (!this.hasSelection() && this.activeActionsHasSelections) {
 			this.saveActiveActions();
 			this.activeActionsHasSelections = false;
+		} else if (this.activeActionsOnlySnapshots && !snapshotCharacter) {
+			// Save multiple snapshot characters as one action instead of multiple actions
+			this.saveActiveActions();
+			this.activeActionsOnlySnapshots = false;
 		}
 
 		this.activeActions.add(action);
-		// Save active actions when typing, e.g. between words
-		if (shouldSnapshotActiveActions(input)) this.saveActiveActions();
+
+		// Occasionally save active actions when typing after a snapshot character (e.g. after spaces),
+		if (!this.activeActionsOnlySnapshots && snapshotCharacter) this.saveActiveActions();
 
 		this.ticksSinceActiveActionUpdate = 0;
 		this.onUndoStatusUpdate();
 	}
 
-	public boolean shouldSnapshotActiveActions(String input) {
+	public boolean isSnapshotCharacter(String input) {
 		if (this.isGroupingTrackedInputs()) return false;
 		return SNAPSHOT_ACTIVATING_CHARACTERS.contains(input)
 			|| (this.hasSelection() && this.getSelectedText().length() >= 2);
@@ -153,6 +166,7 @@ public class FormattableMultilineTextField extends MultilineTextField {
 	public void clearActiveActions() {
 		this.activeActions.clear();
 		this.activeActionsHasSelections = false;
+		this.activeActionsOnlySnapshots = false;
 		this.onUndoStatusUpdate();
 	}
 
@@ -277,8 +291,8 @@ public class FormattableMultilineTextField extends MultilineTextField {
 					this.setSelecting(false); // Prevent issues with characters magically disappearing because of jank
 					this.selectCursor = this.cursor();
 					this.redo(); // ctrl+shift+z -> redo
-				}
-				else this.undo(); // ctrl+z -> undo
+				} else this.undo(); // ctrl+z -> undo
+
 				return true;
 			} else if (keyCode == InputConstants.KEY_Y) {
 				this.redo();

@@ -16,7 +16,7 @@ public class TextUndoHistory {
 	@Nullable
 	public TextUndoAction present = null;
 	public ArrayList<TextUndoAction> future = new ArrayList<>();
-	public int editorHash = 0;
+	public int editorHash = 0; // Used for checking if undo history needs to be reset after closing an editor screen
 
 	public void addAction(TextUndoAction action) {
 		if (this.present != null) {
