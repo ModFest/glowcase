@@ -113,7 +113,8 @@ public class FormattableMultilineTextField extends MultilineTextField {
 		if (this.hasLineLimit() && input.contains("\n") && this.getLineCount() >= this.lineLimit) return;
 
 		boolean snapshotCharacter = isSnapshotCharacter(input);
-		if (this.activeActions.isEmpty() && snapshotCharacter) {
+		// Allow combining multiple snapshot characters into one action, EXCEPT creating new lines
+		if (this.activeActions.isEmpty() && snapshotCharacter && !input.equals("\n")) {
 			this.activeActionsOnlySnapshots = true;
 		}
 
@@ -129,7 +130,7 @@ public class FormattableMultilineTextField extends MultilineTextField {
 			this.saveActiveActions();
 			this.activeActionsHasSelections = false;
 		} else if (this.activeActionsOnlySnapshots && !snapshotCharacter) {
-			// Save multiple snapshot characters as one action instead of multiple actions
+			// Combine multiple snapshot characters into one action instead of multiple actions
 			this.saveActiveActions();
 			this.activeActionsOnlySnapshots = false;
 		}
