@@ -77,7 +77,6 @@ public class NoteEditScreen extends TextEditorScreen {
 			// Default data
 			this.lines = new ArrayList<>();
 
-			// FIXME - This is annoying with line limit actually
 			for (int i = 0; i < NoteComponent.LINES_LIMIT; i++)
 				this.lines.add(Component.literal(""));
 
