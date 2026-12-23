@@ -1,6 +1,7 @@
 package dev.hephaestus.glowcase.client.gui.widget.ingame.text;
 
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
+import dev.hephaestus.glowcase.client.undo.TextUndoHistory;
 import dev.hephaestus.glowcase.client.util.ColorUtil;
 import dev.hephaestus.glowcase.client.util.GuiGraphicsUtil;
 import dev.hephaestus.glowcase.util.TextJustify;
@@ -20,10 +21,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 import java.util.function.Consumer;
-
 
 /**
  * A multiline edit box for Glowcase Screens to use. Includes support for vertical scrolling with multiple lines, horizontal scrolling if a line overflows, text alignment, QuickText formatting, and formatting hotkeys (e.g. Ctrl+B for a bold tag). <br><br>
@@ -34,7 +35,7 @@ import java.util.function.Consumer;
  */
 public class GlowcaseMultilineEditBox extends MultiLineEditBox {
 	// FIXME - Ctrl+right on final word of line moves cursor to beginning of next line, instead of end of that line
-	//  (This is actually a vanilla thing with MultilineTextField)
+	//  (This is actually a vanilla bug/thing with MultilineTextField)
 	private static final Component ARROW_LEFT_SYMBOL = Component.literal("«");
 	private static final Component ARROW_RIGHT_SYMBOL = Component.literal("»");
 
@@ -62,7 +63,8 @@ public class GlowcaseMultilineEditBox extends MultiLineEditBox {
 	public GlowcaseMultilineEditBox(
 		Font font, List<Component> parsedLines,
 		int x, int y, int width, int height,
-		int sideAlignmentPadding, int lineHeight, int maxLines, boolean truncateText,
+		int sideAlignmentPadding,
+		int lineHeight, int maxLines, boolean truncateText,
 		boolean showBackground, boolean showDecorations,
 		int overflowArrowColor, int appendCursorColor, int insetCursorColor,
 		Consumer<List<Component>> parsedUpdateListener
@@ -211,7 +213,7 @@ public class GlowcaseMultilineEditBox extends MultiLineEditBox {
 	}
 
 	@Override
-	public void onClick(MouseButtonEvent event, boolean doubleClick) {
+	public void onClick(@NonNull MouseButtonEvent event, boolean doubleClick) {
 		// Allow what is practically a triple click to select the whole line (mirrors modern document editors)
 		if (doubleClick && this.formatTextField.hasSelection()) {
 			this.formatTextField.selectLineAtCursor();
@@ -222,6 +224,7 @@ public class GlowcaseMultilineEditBox extends MultiLineEditBox {
 
 	@Override
 	public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
+		// Allow horizontal scrolling if current line has overflowing text
 		if (Minecraft.getInstance().hasShiftDown()) {
 			int cursorLine = this.formatTextField.getLineAtCursor();
 			MultilineTextField.StringView lineView = this.formatTextField.getLineView(cursorLine);
@@ -237,8 +240,9 @@ public class GlowcaseMultilineEditBox extends MultiLineEditBox {
 	}
 
 	@Override
-	public boolean charTyped(CharacterEvent event) {
+	public boolean charTyped(@NonNull CharacterEvent event) {
 		if (super.charTyped(event)) {
+			// Handle text overflow adjustment
 			int cursorLineIndex = this.formatTextField.getLineAtCursor();
 			MultilineTextField.StringView cursorLineView = this.formatTextField.getLineView(cursorLineIndex);
 			int cursorLineWidth = this.font.width(this.formatTextField.value().substring(cursorLineView.beginIndex(), cursorLineView.endIndex()));
@@ -302,7 +306,43 @@ public class GlowcaseMultilineEditBox extends MultiLineEditBox {
 
 	@Override
 	public int getInnerHeight() {
-		return this.textField.getLineCount() * this.lineHeight;
+		return (this.textField.getLineCount() + 1) * this.lineHeight + this.innerPadding();
+	}
+
+	public void tick() {
+		this.formatTextField.tick();
+	}
+
+	public void undo() {
+		this.formatTextField.undo();
+	}
+
+	public boolean canUndo() {
+		return this.formatTextField.canUndo();
+	}
+
+	public void redo() {
+		this.formatTextField.redo();
+	}
+
+	public boolean canRedo() {
+		return this.formatTextField.canRedo();
+	}
+
+	public void checkAndSetUndoHistory(TextUndoHistory history) {
+		if (this.getValue().hashCode() != history.editorHash) return;
+		this.formatTextField.setUndoHistory(history);
+	}
+
+	public TextUndoHistory saveAndGetUndoHistory() {
+		this.formatTextField.saveActiveActions();
+		TextUndoHistory history = this.formatTextField.getTextUndoHistory();
+		history.setEditorHash(this.getValue().hashCode());
+		return history;
+	}
+
+	public void setUndoRedoButtons(UndoRedoButtonsWidget undoRedoButtons) {
+		this.formatTextField.setUndoRedoButtons(undoRedoButtons);
 	}
 
 	public static class Builder {
@@ -382,7 +422,8 @@ public class GlowcaseMultilineEditBox extends MultiLineEditBox {
 			return new GlowcaseMultilineEditBox(
 				this.font, this.lines,
 				this.x, this.y, this.width, this.height,
-				this.sideAlignmentPadding, this.lineHeight, this.maxLines, this.truncateText,
+				this.sideAlignmentPadding,
+				this.lineHeight, this.maxLines, this.truncateText,
 				this.showBackground, this.showDecorations,
 				this.overflowArrowColor, this.appendCursorColor, this.insetCursorColor,
 				this.parsedUpdateListener

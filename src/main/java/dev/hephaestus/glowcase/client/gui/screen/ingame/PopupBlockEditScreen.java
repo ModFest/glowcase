@@ -2,13 +2,19 @@ package dev.hephaestus.glowcase.client.gui.screen.ingame;
 
 import dev.hephaestus.glowcase.block.entity.HyperlinkBlockEntity;
 import dev.hephaestus.glowcase.block.entity.PopupBlockEntity;
+import dev.hephaestus.glowcase.client.GlowcaseClient;
 import dev.hephaestus.glowcase.client.gui.widget.ingame.GlowcaseEditBox;
 import dev.hephaestus.glowcase.client.gui.widget.ingame.color.HexColorEditBox;
 import dev.hephaestus.glowcase.client.gui.widget.ingame.color.picker.ColorPickerWidget;
 import dev.hephaestus.glowcase.client.gui.widget.ingame.text.GlowcaseMultilineEditBox;
+import dev.hephaestus.glowcase.client.gui.widget.ingame.text.UndoRedoButtonsWidget;
 import dev.hephaestus.glowcase.packet.C2SEditPopupBlock;
 import dev.hephaestus.glowcase.util.TextJustify;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.layouts.FrameLayout;
+import net.minecraft.client.gui.layouts.LayoutSettings;
+import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -19,6 +25,7 @@ public class PopupBlockEditScreen extends TextEditorScreen implements BlockEdito
 	private final PopupBlockEntity popupBlockEntity;
 
 	private GlowcaseMultilineEditBox glowcaseEditBox;
+	private UndoRedoButtonsWidget undoRedoButtons;
 	private GlowcaseEditBox titleEntryWidget;
 
 	private HexColorEditBox colorEntryWidget;
@@ -32,21 +39,25 @@ public class PopupBlockEditScreen extends TextEditorScreen implements BlockEdito
 	@Override
 	public void init() {
 		super.init();
-
 		int innerPadding = this.width / 100;
-		int middle = this.width / 2;
+
+		int titleY = 2;
+		int buttonsRowY = titleY + 20 + 1;
+		int editBoxY = buttonsRowY + 20;
 
 		this.glowcaseEditBox = GlowcaseMultilineEditBox.builder(
 			this.font, this.popupBlockEntity.lines,
-			2, 40 + innerPadding, this.width - 4, this.height - 40 - innerPadding,
+			2, editBoxY, this.width - 4, this.height - 40 - innerPadding,
 			parsedLines -> {
 				this.popupBlockEntity.lines = parsedLines;
 				this.popupBlockEntity.renderDirty = true;
 			}
 		).build();
 		this.glowcaseEditBox.updateSettings(this.popupBlockEntity.color, true, this.popupBlockEntity.textAlignment);
+		this.glowcaseEditBox.checkAndSetUndoHistory(this.popupBlockEntity.getAttachedOrCreate(GlowcaseClient.UNDO_HISTORY_ATTACHMENT));
+		this.undoRedoButtons = UndoRedoButtonsWidget.builder(this.glowcaseEditBox).build();
 
-		this.titleEntryWidget = new GlowcaseEditBox(this.font, this.width / 10, 2, 8 * this.width / 10, 20, Component.empty());
+		this.titleEntryWidget = new GlowcaseEditBox(this.font, this.width / 10, titleY, 8 * this.width / 10, 20, Component.empty());
 		this.titleEntryWidget.setMaxLength(HyperlinkBlockEntity.TITLE_MAX_LENGTH);
 		this.titleEntryWidget.setValue(this.popupBlockEntity.title);
 		this.titleEntryWidget.setHint(Component.translatable("gui.glowcase.title"));
@@ -55,12 +66,10 @@ public class PopupBlockEditScreen extends TextEditorScreen implements BlockEdito
 			this.popupBlockEntity.renderDirty = true;
 		});
 
-		final int width = (60 + 4) + (50 + 4) + (20 + 2) * 6;
-		final int startX = middle - width / 2;
-		this.initJustifyButtons(startX, 20 + innerPadding, 0);
+		this.initJustifyButtons(0, 0, 0);
 
 		this.colorPickerWidget = createColorPickerWidget();
-		this.colorEntryWidget = HexColorEditBox.builder(this.minecraft.font, startX + 64, 20 + innerPadding,
+		this.colorEntryWidget = HexColorEditBox.builder(this.minecraft.font, 0, 0,
 			() -> this.popupBlockEntity.color, color -> {
 				this.popupBlockEntity.color = color;
 				this.popupBlockEntity.renderDirty = true;
@@ -70,11 +79,24 @@ public class PopupBlockEditScreen extends TextEditorScreen implements BlockEdito
 			.setColorPickerWidget(this.colorPickerWidget)
 			.build();
 
-		this.initFormattingButtons(startX + 64 + 54, 20 + innerPadding, 0);
+		this.initFormattingButtons(0, 0, 0);
 
 		this.addRenderableWidget(this.glowcaseEditBox);
+		this.addRenderableWidget(this.undoRedoButtons);
 		this.addRenderableWidget(this.titleEntryWidget);
 		this.addRenderableWidget(this.colorEntryWidget);
+
+		LinearLayout layout = LinearLayout.horizontal().spacing(2);
+		layout.addChild(this.undoRedoButtons, LayoutSettings.defaults().paddingRight(2));
+		layout.addChild(this.justifyLeftButton);
+		layout.addChild(this.justifyCenterButton, LayoutSettings.defaults().paddingLeft(-2));
+		layout.addChild(this.justifyRightButton, LayoutSettings.defaults().paddingLeft(-2).paddingRight(2));
+		layout.addChild(this.colorEntryWidget, LayoutSettings.defaults().paddingRight(2));
+		for (Button formattingButton : this.formattingButtons) {
+			layout.addChild(formattingButton);
+		}
+		layout.arrangeElements();
+		FrameLayout.centerInRectangle(layout, 0, buttonsRowY, this.width, buttonsRowY);
 	}
 
 	@Override
@@ -124,5 +146,11 @@ public class PopupBlockEditScreen extends TextEditorScreen implements BlockEdito
 	@Override
 	GlowcaseMultilineEditBox getGlowcaseMultilineEditBox() {
 		return this.glowcaseEditBox;
+	}
+
+	@Override
+	public void onClose() {
+		super.onClose();
+		this.popupBlockEntity.setAttached(GlowcaseClient.UNDO_HISTORY_ATTACHMENT, this.glowcaseEditBox.saveAndGetUndoHistory());
 	}
 }

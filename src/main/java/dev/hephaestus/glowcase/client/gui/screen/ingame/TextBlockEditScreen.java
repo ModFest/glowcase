@@ -1,6 +1,7 @@
 package dev.hephaestus.glowcase.client.gui.screen.ingame;
 
 import dev.hephaestus.glowcase.block.entity.TextBlockEntity;
+import dev.hephaestus.glowcase.client.GlowcaseClient;
 import dev.hephaestus.glowcase.client.gui.widget.ingame.AnchorPositionGridWidget;
 import dev.hephaestus.glowcase.client.gui.widget.ingame.IconButtonWidget;
 import dev.hephaestus.glowcase.client.gui.widget.ingame.SuggestionListWidget;
@@ -11,6 +12,7 @@ import dev.hephaestus.glowcase.client.gui.widget.ingame.slider.EditableSliderWid
 import dev.hephaestus.glowcase.client.gui.widget.ingame.tab.GlowcaseTab;
 import dev.hephaestus.glowcase.client.gui.widget.ingame.tab.GlowcaseTabNavBar;
 import dev.hephaestus.glowcase.client.gui.widget.ingame.text.GlowcaseMultilineEditBox;
+import dev.hephaestus.glowcase.client.gui.widget.ingame.text.UndoRedoButtonsWidget;
 import dev.hephaestus.glowcase.client.util.Tooltips;
 import dev.hephaestus.glowcase.packet.C2SEditTextBlock;
 import dev.hephaestus.glowcase.util.TextJustify;
@@ -45,6 +47,7 @@ public class TextBlockEditScreen extends TextEditorScreen implements BlockEditor
 	private final TextBlockEntity textBlockEntity;
 
 	private GlowcaseMultilineEditBox glowcaseEditBox;
+	private UndoRedoButtonsWidget undoRedoButtons;
 	private HexColorEditBox colorEntryWidget;
 	private HexColorEditBox backgroundColorEntryWidget;
 
@@ -78,6 +81,8 @@ public class TextBlockEditScreen extends TextEditorScreen implements BlockEditor
 		).build();
 		this.glowcaseEditBox.updateSettings(this.textBlockEntity.color, this.textBlockEntity.shadow, this.textBlockEntity.textAlignment);
 		this.glowcaseEditBox.textField.seekCursor(Whence.ABSOLUTE, 0);
+		this.glowcaseEditBox.checkAndSetUndoHistory(this.textBlockEntity.getAttachedOrCreate(GlowcaseClient.UNDO_HISTORY_ATTACHMENT));
+
 		this.addRenderableWidget(this.glowcaseEditBox);
 
 		this.colorPickerWidget = this.createColorPickerWidget();
@@ -86,9 +91,9 @@ public class TextBlockEditScreen extends TextEditorScreen implements BlockEditor
 		List<AbstractWidget> viewTabWidgets = this.initViewTabWidgets();
 
 		GlowcaseTabNavBar tabNavBar = GlowcaseTabNavBar.builder(
-			this.width, height -> {
-				this.glowcaseEditBox.setY(height + 3);
-			})
+				this.width, height -> {
+					this.glowcaseEditBox.setY(height + 3);
+				})
 			.setY(2)
 			.setWidgetAreaPadding(2)
 			.addTabs(
@@ -108,13 +113,15 @@ public class TextBlockEditScreen extends TextEditorScreen implements BlockEditor
 		// nav bar y padding (2) + tab button height (20) + widget area padding (1) = 23;
 		int firstRowY = 23;
 
+		this.undoRedoButtons = UndoRedoButtonsWidget.builder(this.glowcaseEditBox).build();
+
 		EditableSliderWidget scaleSlider = EditableSliderWidget.builder(
-			this.font, this.textBlockEntity.scale, 0.125f, 16,
-			aFloat -> Component.translatable("gui.glowcase.scale_value", aFloat),
-			aFloat -> {
-				this.textBlockEntity.scale = aFloat;
-				this.textBlockEntity.rebake(true);
-			})
+				this.font, this.textBlockEntity.scale, 0.125f, 16,
+				aFloat -> Component.translatable("gui.glowcase.scale_value", aFloat),
+				aFloat -> {
+					this.textBlockEntity.scale = aFloat;
+					this.textBlockEntity.rebake(true);
+				})
 			.setStep(0.125f)
 			.setWidth(113)
 			.build();
@@ -145,23 +152,26 @@ public class TextBlockEditScreen extends TextEditorScreen implements BlockEditor
 			.build();
 		this.backgroundColorEntryWidget.setTooltip(Tooltip.create(Component.translatable("gui.glowcase.background_color")));
 
+		this.addRenderableWidget(this.undoRedoButtons);
 		this.addRenderableWidget(scaleSlider);
 		this.initFormattingButtons(0, 0, 0);
 		this.addRenderableWidget(this.colorEntryWidget);
 		this.addRenderableWidget(this.backgroundColorEntryWidget);
 
 		LinearLayout editTabLayout = LinearLayout.horizontal().spacing(2);
+		editTabLayout.addChild(this.undoRedoButtons, LayoutSettings.defaults().paddingRight(6));
 		editTabLayout.addChild(scaleSlider, LayoutSettings.defaults().paddingRight(6));
 		for (Button formattingButton : this.formattingButtons) {
 			editTabLayout.addChild(formattingButton);
 		}
 		editTabLayout.addChild(this.colorEntryWidget, LayoutSettings.defaults().paddingLeft(6));
-		editTabLayout.addChild(this.backgroundColorEntryWidget, LayoutSettings.defaults().paddingLeft(4));
+		editTabLayout.addChild(this.backgroundColorEntryWidget, LayoutSettings.defaults().paddingLeft(2));
 
 		editTabLayout.arrangeElements(); // Setup initial positioning
 		FrameLayout.centerInRectangle(editTabLayout, 0, firstRowY, this.width, firstRowY); // Finish positioning
 
 		List<AbstractWidget> editTabWidgets = new ArrayList<>(this.formattingButtons);
+		editTabWidgets.add(this.undoRedoButtons);
 		editTabWidgets.add(scaleSlider);
 		editTabWidgets.add(this.colorEntryWidget);
 		editTabWidgets.add(this.backgroundColorEntryWidget);
@@ -231,7 +241,7 @@ public class TextBlockEditScreen extends TextEditorScreen implements BlockEditor
 				}
 				*/
 				this.textBlockEntity.rebake(true);
-		});
+			});
 
 		this.textShadowButton = CycleButton.onOffBuilder(this.textBlockEntity.shadow).create(
 			Component.translatable("gui.glowcase.text_shadow"),
@@ -241,16 +251,16 @@ public class TextBlockEditScreen extends TextEditorScreen implements BlockEditor
 				this.glowcaseEditBox.setTextShadow(shadow);
 			}
 		);
-		textShadowButton.setWidth(100);
+		this.textShadowButton.setWidth(100);
 
 		this.insertFontButton = IconButtonWidget.builder(Component.literal("Aa"), button -> {
-			this.fontSuggestionWidget.setPosition(this.insertFontButton.getRight() - 200, this.insertFontButton.getBottom());
-			if (this.fontSuggestionWidget.hasSuggestions()) {
-				this.fontSuggestionWidget.updateSuggestions(new ArrayList<>(), "", this);
-			} else {
-				this.fontSuggestionWidget.updateSuggestions(getAvailableFontIds(), "", this);
-			}
-		}).bounds(0, 0, 20, 20)
+				this.fontSuggestionWidget.setPosition(this.insertFontButton.getRight() - 200, this.insertFontButton.getBottom());
+				if (this.fontSuggestionWidget.hasSuggestions()) {
+					this.fontSuggestionWidget.updateSuggestions(new ArrayList<>(), "", this);
+				} else {
+					this.fontSuggestionWidget.updateSuggestions(getAvailableFontIds(), "", this);
+				}
+			}).bounds(0, 0, 20, 20)
 			.tooltip(Tooltip.create(Component.translatable("gui.glowcase.insert_font")))
 			.build();
 
@@ -286,38 +296,38 @@ public class TextBlockEditScreen extends TextEditorScreen implements BlockEditor
 			})
 			.build();
 
-		this.addRenderableWidget(zFrontButton);
-		this.addRenderableWidget(zCenterButton);
-		this.addRenderableWidget(zBackButton);
-		this.addRenderableWidget(anchorGrid);
-		this.addRenderableWidget(textShadowButton);
+		this.addRenderableWidget(this.zFrontButton);
+		this.addRenderableWidget(this.zCenterButton);
+		this.addRenderableWidget(this.zBackButton);
+		this.addRenderableWidget(this.anchorGrid);
+		this.addRenderableWidget(this.textShadowButton);
 
-		this.addRenderableWidget(offsetWidgets);
-		this.addRenderableWidget(rotationWidgets);
-		this.addRenderableWidget(insertFontButton);
+		this.addRenderableWidget(this.offsetWidgets);
+		this.addRenderableWidget(this.rotationWidgets);
+		this.addRenderableWidget(this.insertFontButton);
 
 		LinearLayout viewTabFirstRowLayout = LinearLayout.horizontal().spacing(2);
 		viewTabFirstRowLayout.addChild(this.justifyLeftButton);
 		viewTabFirstRowLayout.addChild(this.justifyCenterButton, LayoutSettings.defaults().paddingLeft(-2));
 		viewTabFirstRowLayout.addChild(this.justifyRightButton, LayoutSettings.defaults().paddingLeft(-2).paddingRight(4));
-		viewTabFirstRowLayout.addChild(zFrontButton);
-		viewTabFirstRowLayout.addChild(zCenterButton, LayoutSettings.defaults().paddingLeft(-2));
-		viewTabFirstRowLayout.addChild(zBackButton, LayoutSettings.defaults().paddingLeft(-2).paddingRight(2));
-		viewTabFirstRowLayout.addChild(anchorGrid, LayoutSettings.defaults().paddingRight(4));
-		viewTabFirstRowLayout.addChild(textShadowButton);
+		viewTabFirstRowLayout.addChild(this.zFrontButton);
+		viewTabFirstRowLayout.addChild(this.zCenterButton, LayoutSettings.defaults().paddingLeft(-2));
+		viewTabFirstRowLayout.addChild(this.zBackButton, LayoutSettings.defaults().paddingLeft(-2).paddingRight(2));
+		viewTabFirstRowLayout.addChild(this.anchorGrid, LayoutSettings.defaults().paddingRight(4));
+		viewTabFirstRowLayout.addChild(this.textShadowButton);
 
 		viewTabFirstRowLayout.arrangeElements(); // Setup initial positioning
 		FrameLayout.centerInRectangle(viewTabFirstRowLayout, 0, firstRowY, this.width, 42); // Finish positioning
 
-		rotationWidgets.setPosition(anchorGrid.getX() - 4 - rotationWidgets.getWidth(), secondRowY);
-		offsetWidgets.setPosition(rotationWidgets.getX() - 4 - offsetWidgets.getWidth(), secondRowY);
-		insertFontButton.setPosition(anchorGrid.getRight() + 6, secondRowY);
+		this.rotationWidgets.setPosition(this.anchorGrid.getX() - 4 - this.rotationWidgets.getWidth(), secondRowY);
+		this.offsetWidgets.setPosition(this.rotationWidgets.getX() - 4 - this.offsetWidgets.getWidth(), secondRowY);
+		this.insertFontButton.setPosition(this.anchorGrid.getRight() + 6, secondRowY);
 
 		return List.of(
-			justifyRightButton, justifyCenterButton, justifyLeftButton,
-			zFrontButton, zCenterButton, zBackButton,
-			anchorGrid, textShadowButton,
-			offsetWidgets, rotationWidgets, insertFontButton
+			this.justifyRightButton, this.justifyCenterButton, this.justifyLeftButton,
+			this.zFrontButton, this.zCenterButton, this.zBackButton,
+			this.anchorGrid, this.textShadowButton,
+			this.offsetWidgets, this.rotationWidgets, this.insertFontButton
 		);
 	}
 
@@ -390,6 +400,12 @@ public class TextBlockEditScreen extends TextEditorScreen implements BlockEditor
 	@Override
 	public @Nullable CustomPacketPayload getUpdatePayload() {
 		return C2SEditTextBlock.of(textBlockEntity);
+	}
+
+	@Override
+	public void onClose() {
+		super.onClose();
+		this.textBlockEntity.setAttached(GlowcaseClient.UNDO_HISTORY_ATTACHMENT, this.glowcaseEditBox.saveAndGetUndoHistory());
 	}
 
 	// This is so cursed but it gives the best order of fonts given the amount of repetitive entries

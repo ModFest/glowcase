@@ -36,7 +36,7 @@ public class SpriteBlockEditScreen extends BlockEditorScreen<SpriteBlockEntity> 
 
 	private ColorPickerWidget colorPickerWidget;
 	private SuggestionListWidget<String> suggestionWidget;
-    private List<String> validSprites = new ArrayList<>();
+	private List<String> validSprites = new ArrayList<>();
 
 	public SpriteBlockEditScreen(SpriteBlockEntity blockEntity) {
 		super(blockEntity);
@@ -82,9 +82,9 @@ public class SpriteBlockEditScreen extends BlockEditorScreen<SpriteBlockEntity> 
 		this.scaleEntryWidget = new EditBox(this.minecraft.font, width / 2 - 90, height / 2 + 65, 180, 20, Component.empty());
 		this.scaleEntryWidget.setValue(String.valueOf(this.blockEntity.scale));
 		this.scaleEntryWidget.setResponder(string -> {
-			 try {
-				 this.blockEntity.scale = Float.parseFloat(string);
-			 } catch (NumberFormatException ignored) {}
+			try {
+				this.blockEntity.scale = Float.parseFloat(string);
+			} catch (NumberFormatException ignored) {}
 		});
 
 		this.addRenderableWidget(this.spriteWidget);
@@ -153,16 +153,16 @@ public class SpriteBlockEditScreen extends BlockEditorScreen<SpriteBlockEntity> 
 
 		if (mouseClickedColorPicker(event, doubleClick)) return true;
 
-        if (suggestionWidget.isMouseOver(mouseX, mouseY) && spriteWidget.isFocused()) {
-            return suggestionWidget.mouseClicked(event, doubleClick);
-        } else if (!spriteWidget.isMouseOver(mouseX, mouseY)) {
+		if (suggestionWidget.isMouseOver(mouseX, mouseY) && spriteWidget.isFocused()) {
+			return suggestionWidget.mouseClicked(event, doubleClick);
+		} else if (!spriteWidget.isMouseOver(mouseX, mouseY)) {
 			spriteWidget.onValueChange(spriteWidget.getValue());
-        } else {
+		} else {
 			suggestionWidget.updateSuggestions(new ArrayList<>(), "", this);
 		}
 
-        return super.mouseClicked(event, doubleClick);
-    }
+		return super.mouseClicked(event, doubleClick);
+	}
 
 	@Override
 	public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
@@ -174,15 +174,15 @@ public class SpriteBlockEditScreen extends BlockEditorScreen<SpriteBlockEntity> 
 		return super.mouseDragged(event, dx, dy);
 	}
 
-    @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        if (suggestionWidget.isMouseOver(mouseX, mouseY) && spriteWidget.isFocused()) {
-            suggestionWidget.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
-            return true;
-        }
+	@Override
+	public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+		if (suggestionWidget.isMouseOver(mouseX, mouseY) && spriteWidget.isFocused()) {
+			suggestionWidget.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+			return true;
+		}
 
-        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
-    }
+		return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+	}
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {

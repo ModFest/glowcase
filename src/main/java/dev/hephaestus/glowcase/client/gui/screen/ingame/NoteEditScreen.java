@@ -5,6 +5,7 @@ import dev.hephaestus.glowcase.client.gui.widget.ingame.GlowcaseEditBox;
 import dev.hephaestus.glowcase.client.gui.widget.ingame.color.picker.ColorPickerWidget;
 import dev.hephaestus.glowcase.client.gui.widget.ingame.text.FormattableMultilineTextField;
 import dev.hephaestus.glowcase.client.gui.widget.ingame.text.GlowcaseMultilineEditBox;
+import dev.hephaestus.glowcase.client.gui.widget.ingame.text.UndoRedoButtonsWidget;
 import dev.hephaestus.glowcase.client.util.NoteTextColorResource;
 import dev.hephaestus.glowcase.item.component.NoteComponent;
 import dev.hephaestus.glowcase.packet.C2SEditNoteItem;
@@ -50,6 +51,7 @@ public class NoteEditScreen extends TextEditorScreen {
 
 	private List<AbstractWidget> editingWidgets;
 	private GlowcaseMultilineEditBox glowcaseEditBox;
+	private UndoRedoButtonsWidget undoRedoButtons;
 	private Button doneAndCancelButton;
 
 	private List<AbstractWidget> signingWidgets;
@@ -92,7 +94,7 @@ public class NoteEditScreen extends TextEditorScreen {
 		this.glowcaseEditBox = GlowcaseMultilineEditBox.builder(
 			this.font, this.lines,
 			this.width / 2 - BG_WIDTH / 2 + TXT_X_PADDING / 2, this.height / 2 - BG_HEIGHT / 2 + TXT_OFF_Y,
-			BG_WIDTH - TXT_X_PADDING, BG_HEIGHT - TXT_OFF_Y * 2 + 5, // Adding 5 to prevent scroll
+			BG_WIDTH - TXT_X_PADDING, BG_HEIGHT - TXT_OFF_Y * 2 + 18, // Adding 18 to prevent scroll
 			parsedLines -> {
 				this.lines = parsedLines;
 			})
@@ -106,6 +108,18 @@ public class NoteEditScreen extends TextEditorScreen {
 			.build();
 		this.glowcaseEditBox.updateSettings(NoteTextColorResource.TXT_COLOR, false, this.textAlignment);
 		this.glowcaseEditBox.textField.seekCursor(Whence.ABSOLUTE, 0);
+
+		this.undoRedoButtons = UndoRedoButtonsWidget.builder(this.glowcaseEditBox)
+			.setPos(
+				this.width / 2 - BG_WIDTH / 2 + TXT_X_PADDING / 2 - 1,
+				this.height / 2 - BG_HEIGHT / 2 + TXT_OFF_Y - 9
+			)
+			.setButtonScales(12)
+			.setRenderBackgrounds(false)
+			.setRenderShadows(false)
+			.setActiveColor(NoteTextColorResource.TXT_COLOR)
+			.setUnactiveColor(NoteTextColorResource.UNDO_UNACTIVE_COLOR)
+			.build();
 
 		this.initJustifyButtons(
 			this.width / 2 - BG_WIDTH / 2,
@@ -165,10 +179,13 @@ public class NoteEditScreen extends TextEditorScreen {
 		this.authorEditBox.setTextShadow(false);
 
 		this.addRenderableWidget(this.glowcaseEditBox);
+		this.addRenderableWidget(this.undoRedoButtons);
 		this.addRenderableWidget(this.doneAndCancelButton);
 		this.addRenderableWidget(this.signAndFinalizeButton);
+
 		this.editingWidgets = new ArrayList<>();
 		this.editingWidgets.add(this.glowcaseEditBox);
+		this.editingWidgets.add(this.undoRedoButtons);
 		this.editingWidgets.add(this.justifyLeftButton);
 		this.editingWidgets.add(this.justifyCenterButton);
 		this.editingWidgets.add(this.justifyRightButton);

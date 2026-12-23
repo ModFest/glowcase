@@ -194,7 +194,7 @@
 	"gui.glowcase.render_distance_value.infinite": "Render Distance: Infinite",
 	"gui.glowcase.text_alignment": "Text Alignment",
 	"gui.glowcase.text_shadow": "Text Shadow",
-	"gui.glowcase.text_scale_slider": "Text Scale (Left-click to slide, right-click to edit)",
+	"gui.glowcase.text_scale_slider": "Text Scale (Left-click to slide or right-click to edit)",
 	"gui.glowcase.more": "More...",
 	"gui.glowcase.extra_properties": "Extra Properties",
 	"gui.glowcase.tab.edit": "Edit",
@@ -210,6 +210,8 @@
 	"gui.glowcase.obfuscate": "Obfuscate (Ctrl+O)",
 	"gui.glowcase.color_text": "Color Text (Via QuickText Tags)",
 	"gui.glowcase.insert_font": "Insert Font (Via QuickText Tags)",
+	"gui.glowcase.text_undo": "Text Undo (Ctrl+Z)",
+	"gui.glowcase.text_redo": "Text Redo (Ctrl+Y or Ctrl+Shift+Z)",
 	"gui.glowcase.model_parts": "Model Parts",
 	"gui.glowcase.rotation": "Rotation",
 	"gui.glowcase.baby": "Baby"

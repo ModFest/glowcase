@@ -20,11 +20,14 @@ import dev.hephaestus.glowcase.client.render.item.ItemHandRenderer;
 import dev.hephaestus.glowcase.client.render.item.NoteItemHandRenderer;
 import dev.hephaestus.glowcase.client.render.item.TabletItemHandRenderer;
 import dev.hephaestus.glowcase.client.render.item.tint.GlowcaseTintSource;
+import dev.hephaestus.glowcase.client.undo.TextUndoHistory;
 import dev.hephaestus.glowcase.client.util.NoteTextColorResource;
 import dev.hephaestus.glowcase.item.ScrollableItem;
 import dev.hephaestus.glowcase.mixin.AbstractContainerScreenInvoker;
 import dev.hephaestus.glowcase.packet.C2SSlotScrolled;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
@@ -51,6 +54,11 @@ public class GlowcaseClient implements ClientModInitializer {
 	public static final Boolean RRV_LOADED = FabricLoader.getInstance().isModLoaded("rrv");
 	public static final Identifier PROVIDER_CROSSHAIR_TEXTURE = Glowcase.id("hud/provider_crosshair");
 	public static final ScreenImageCache screenImageCache = new ScreenImageCache();
+
+	public static final Identifier UNDO_HISTORY_ATTACHMENT_ID = Glowcase.id("undo_history_attachment");
+	public static final AttachmentType<TextUndoHistory> UNDO_HISTORY_ATTACHMENT = AttachmentRegistry.createDefaulted(
+		UNDO_HISTORY_ATTACHMENT_ID, TextUndoHistory::new
+	);
 
 	private double accScroll = 0;
 

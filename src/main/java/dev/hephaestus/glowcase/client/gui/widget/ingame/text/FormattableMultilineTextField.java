@@ -1,6 +1,9 @@
 package dev.hephaestus.glowcase.client.gui.widget.ingame.text;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.hephaestus.glowcase.client.undo.TextUndoHistory;
+import dev.hephaestus.glowcase.client.undo.action.GroupInsertTextUndoAction;
+import dev.hephaestus.glowcase.client.undo.action.InsertTextUndoAction;
 import dev.hephaestus.glowcase.util.TextJustify;
 import eu.pb4.placeholders.api.ParserContext;
 import eu.pb4.placeholders.api.parsers.NodeParser;
@@ -15,7 +18,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
@@ -32,19 +37,35 @@ import java.util.function.Consumer;
  */
 public class FormattableMultilineTextField extends MultilineTextField {
 	public static final NodeParser PARSER = TagParser.DEFAULT;
-	private static final Component ELLIPSIS_SYMBOL = Component.literal("...");
+	public static final List<String> SNAPSHOT_ACTIVATING_CHARACTERS = List.of(" ", "_", "-", "\n");
+	public static final Component ELLIPSIS_SYMBOL = Component.literal("...");
 	public final Font font;
 	public final List<Component> parsedLines;
 	public final Consumer<List<Component>> parsedUpdateListener;
 
 	public int x;
 	public int sideAlignmentPadding;
-	public int lineHeight = 12;
 	public boolean wordWrap = false;
 	public boolean truncateText = false;
 	public int cursorOverflowX = 0;
 	public int selectCursorOverflowX = 0;
 	public TextJustify textAlignment = TextJustify.CENTER;
+
+	public TextUndoHistory textUndoHistory = new TextUndoHistory();
+	// List of actions that are in progress, e.g. typing before space or deleting before typing again
+	public List<InsertTextUndoAction> activeActions = new ArrayList<>();
+	// Mainly used to update undo/redo button active statuses
+	@Nullable
+	public UndoRedoButtonsWidget undoRedoButtons = null;
+	// Used to prevent issues when quickly switching between typing and backspacing
+	public boolean activeActionsHasSelections = false;
+	// Used to group multiple snapshot characters (e.g. spaces) together instead of being multiple separate actions
+	public boolean activeActionsOnlySnapshots = false;
+
+	public boolean trackingInputs = false;
+	// Used for tag inserts to bypassing the normal save activations on tracked inputs
+	public boolean groupingTrackedInputs = false;
+	public int ticksSinceActiveActionUpdate = 0;
 
 	public FormattableMultilineTextField(Font font, List<Component> parsedLines, int x, int width, int sideAlignmentPadding, Consumer<List<Component>> parsedUpdateListener) {
 		super(font, width);
@@ -54,6 +75,8 @@ public class FormattableMultilineTextField extends MultilineTextField {
 		this.sideAlignmentPadding = sideAlignmentPadding;
 		this.parsedUpdateListener = parsedUpdateListener;
 		this.setValueFromParsedLines();
+
+		this.setTrackingInputs(true);
 	}
 
 	public void parseLinesFromValue() {
@@ -84,6 +107,77 @@ public class FormattableMultilineTextField extends MultilineTextField {
 		this.parseLinesFromValue();
 	}
 
+	public void trackInput(String input) {
+		// Don't track deleting literally nothing from an empty text
+		if (input.isEmpty() && this.value().isEmpty()) return;
+		if (this.hasLineLimit() && input.contains("\n") && this.getLineCount() >= this.lineLimit) return;
+
+		boolean snapshotCharacter = isSnapshotCharacter(input);
+		// Allow combining multiple snapshot characters into one action, EXCEPT creating new lines
+		if (this.activeActions.isEmpty() && snapshotCharacter && !input.equals("\n")) {
+			this.activeActionsOnlySnapshots = true;
+		}
+
+		InsertTextUndoAction action = new InsertTextUndoAction(
+			input, this.getSelectedText(), this.cursor(), this.selectCursor
+		);
+
+		// Prevent issues when quickly switching between typing and backspacing
+		if (this.hasSelection() && !this.activeActionsHasSelections) {
+			this.saveActiveActions();
+			this.activeActionsHasSelections = true;
+		} else if (!this.hasSelection() && this.activeActionsHasSelections) {
+			this.saveActiveActions();
+			this.activeActionsHasSelections = false;
+		} else if (this.activeActionsOnlySnapshots && !snapshotCharacter) {
+			// Combine multiple snapshot characters into one action instead of multiple actions
+			this.saveActiveActions();
+			this.activeActionsOnlySnapshots = false;
+		}
+
+		this.activeActions.add(action);
+
+		// Occasionally save active actions when typing after a snapshot character (e.g. after spaces),
+		if (!this.activeActionsOnlySnapshots && snapshotCharacter) this.saveActiveActions();
+
+		this.ticksSinceActiveActionUpdate = 0; // Reset idle autosave timer
+		this.onUndoRedoStatusUpdate();
+	}
+
+	public boolean isSnapshotCharacter(String input) {
+		if (this.isGroupingTrackedInputs()) return false;
+		return SNAPSHOT_ACTIVATING_CHARACTERS.contains(input)
+			|| (this.hasSelection() && this.getSelectedText().length() >= 2);
+	}
+
+	public void saveActiveActions() {
+		if (this.activeActions.isEmpty()) return;
+		if (!this.shouldTrackInputs() || this.isGroupingTrackedInputs()) return;
+
+		this.textUndoHistory.addAction(
+			new GroupInsertTextUndoAction(List.copyOf(this.activeActions))
+		);
+
+		this.clearActiveActions();
+		this.onUndoRedoStatusUpdate();
+	}
+
+	public void clearActiveActions() {
+		this.activeActions.clear();
+		this.activeActionsHasSelections = false;
+		this.activeActionsOnlySnapshots = false;
+		this.onUndoRedoStatusUpdate();
+	}
+
+	@Override
+	public void insertText(String input) {
+		if (this.shouldTrackInputs()) {
+			this.trackInput(input);
+		}
+
+		super.insertText(input);
+	}
+
 	public void insertTag(String tagName) {
 		if (tagName.isBlank()) return;
 
@@ -91,19 +185,56 @@ public class FormattableMultilineTextField extends MultilineTextField {
 		String closeTag = "</" + tagName + ">";
 
 		if (this.hasSelection()) {
-			StringView selectedView = this.getSelected();
-			String beforeSelected = this.value().substring(0, selectedView.beginIndex());
-			String selected = this.value().substring(selectedView.beginIndex(), selectedView.endIndex());
-			String afterSelected = this.value().substring(selectedView.endIndex());
+			if (this.shouldTrackInputs()) this.startGroupingTrackedInputs();
 
-			// End each line with a closed tag, and begin each line with an opened tag
-			String newSelected = openTag + selected.replaceAll("\n", closeTag + "\n" + openTag) + closeTag;
-			int addedLength = newSelected.length() - selected.length();
-			int preInsertCursorPos = this.cursor();
-			int preInsertSelectCursorPos = this.selectCursor;
-			this.setValue(beforeSelected + newSelected + afterSelected);
-			this.seekCursor(Whence.ABSOLUTE, preInsertCursorPos + addedLength - closeTag.length());
-			this.selectCursor = preInsertSelectCursorPos + openTag.length();
+			int cursorPos = this.cursor();
+			int selectPos = this.selectCursor;
+			int minPos = Math.min(cursorPos, selectPos);
+			int maxPos = Math.max(cursorPos, selectPos);
+			int activePos = minPos;
+			String selectedText = this.getSelectedText();
+			this.setSelecting(false);
+			this.selectCursor = cursorPos;
+
+			// First open tag at beginning of selection
+			this.seekCursor(Whence.ABSOLUTE, activePos);
+			this.insertText(openTag);
+			activePos += openTag.length();
+
+			// All closing and opening tags for new lines in between selection
+			String[] newLineSplits = selectedText.split("\n");
+			if (newLineSplits.length > 1) {
+				for (int i = 0; i < newLineSplits.length; i++) {
+					String split = newLineSplits[i];
+					activePos += split.length();
+					if (i == newLineSplits.length - 1) break;
+
+					this.seekCursor(Whence.ABSOLUTE, activePos);
+					this.insertText(closeTag);
+					activePos += closeTag.length() + 1; // Add 1 for new line character
+					this.seekCursor(Whence.ABSOLUTE, activePos);
+					this.insertText(openTag);
+					activePos += openTag.length();
+				}
+			} else {
+				activePos = maxPos + openTag.length();
+			}
+
+			// Final closing tag at end of selection
+			this.seekCursor(Whence.ABSOLUTE, activePos);
+			this.insertText(closeTag);
+			activePos += closeTag.length();
+
+			// Place cursors in convenient positions for user to verify all possibly affected lines :)
+			if (cursorPos > selectPos) { // Cursor is right of select cursor
+				this.seekCursor(Whence.ABSOLUTE, activePos);
+				this.selectCursor = minPos;
+			} else { // Cursor is left of select cursor, less likely option
+				this.seekCursor(Whence.ABSOLUTE, minPos);
+				this.selectCursor = activePos;
+			}
+
+			if (this.shouldTrackInputs()) this.finishGroupingTrackedInputs();
 		} else {
 			int preInsertCursorPos = this.cursor();
 			this.insertText(openTag + closeTag);
@@ -125,12 +256,47 @@ public class FormattableMultilineTextField extends MultilineTextField {
 		this.insertTag(tagName);
 	}
 
+	public void insertTextAt(String input, int position) {
+		int preInsertCursorPos = this.cursor();
+		int preInsertSelectCursorPos = this.selectCursor;
+
+		this.setTrackingInputs(false);
+		this.seekCursor(Whence.ABSOLUTE, position);
+		this.insertText(input);
+		this.setTrackingInputs(true);
+
+		int addedLength = input.length();
+		this.seekCursor(Whence.ABSOLUTE, preInsertCursorPos + addedLength);
+		this.selectCursor = preInsertSelectCursorPos + addedLength;
+	}
+
+	public void deleteTextAt(int length, int position) {
+		this.seekCursor(Whence.ABSOLUTE, position);
+		this.setTrackingInputs(false);
+		this.deleteText(length);
+		this.setTrackingInputs(true);
+
+		this.seekCursor(Whence.ABSOLUTE, position);
+		this.selectCursor = position;
+	}
+
 	@Override
 	public boolean keyPressed(KeyEvent event) {
 		// Check formatting hotkeys first, then key press textField if no hotkeys were pressed
 		int keyCode = event.key();
 		if (event.hasControlDown()) {
-			if (keyCode == InputConstants.KEY_B) {
+			if (keyCode == InputConstants.KEY_Z) {
+				if (event.hasShiftDown()) {
+					this.setSelecting(false); // Prevent issues with characters magically disappearing because of jank
+					this.selectCursor = this.cursor();
+					this.redo(); // ctrl+shift+z -> redo
+				} else this.undo(); // ctrl+z -> undo
+
+				return true;
+			} else if (keyCode == InputConstants.KEY_Y) {
+				this.redo();
+				return true;
+			} else if (keyCode == InputConstants.KEY_B) {
 				this.insertTextTag(TagRegistry.SAFE.getTag("bold"));
 				return true;
 			} else if (keyCode == InputConstants.KEY_I) {
@@ -149,6 +315,33 @@ public class FormattableMultilineTextField extends MultilineTextField {
 				this.insertTextTag(TagRegistry.SAFE.getTag("obfuscated"));
 				return true;
 			}
+		} else if (keyCode == InputConstants.KEY_RETURN && this.hasLineLimit()) {
+			// If the line limit is full, check the lines bottom to top for an empty one to delete,
+			// acting as if a new line was created
+			if (this.getLineCount() >= this.lineLimit && this.getLineAtCursor() < this.lineLimit) {
+				for (int i = this.getLineCount() - 1; i > this.getLineAtCursor(); i--) {
+					StringView lineView = this.getLineView(i);
+					String line = this.value().substring(lineView.beginIndex(), lineView.endIndex());
+					if (line.isBlank()) {
+						int preCursor = this.cursor();
+						int preSelectCursor = this.selectCursor;
+						this.selectCursor = this.cursor();
+						this.setSelecting(false);
+						this.startGroupingTrackedInputs();
+
+						this.insertText(""); // Save cursor position for undo history
+						this.seekCursor(Whence.ABSOLUTE, lineView.beginIndex());
+						this.deleteText(-1); // Delete the empty line's "\n" character
+
+						this.seekCursor(Whence.ABSOLUTE, preCursor);
+						this.selectCursor = preSelectCursor;
+						this.setSelecting(preSelectCursor != preCursor);
+						this.insertText("\n");
+						this.finishGroupingTrackedInputs();
+						return true;
+					}
+				}
+			}
 		}
 		return super.keyPressed(event);
 	}
@@ -163,6 +356,7 @@ public class FormattableMultilineTextField extends MultilineTextField {
 
 	@Override
 	public void seekCursor(@NonNull Whence whence, int cursor) {
+		if (!this.isGroupingTrackedInputs()) this.saveActiveActions(); // Save actions on mouse position change
 		super.seekCursor(whence, cursor);
 
 		int cursorLineIndex = this.getLineAtCursor();
@@ -305,6 +499,7 @@ public class FormattableMultilineTextField extends MultilineTextField {
 			return new StringView(0, 0);
 		} else {
 			int startPosition = Math.clamp(this.cursor(), 0, this.value().length() - 1);
+			// Check for any QuickText tags - does NOT verify if the tags are real, only if the brackets exist
 			boolean isTag = this.value().charAt(Math.max(startPosition - 1, 0)) == '>';
 
 			while (startPosition > 0 && Character.isWhitespace(this.value().charAt(startPosition - 1))) {
@@ -324,6 +519,7 @@ public class FormattableMultilineTextField extends MultilineTextField {
 
 	private int getWordEndPosition(final int from) {
 		int end = from;
+		// Check for any QuickText tags - does NOT verify if the tags are real, only if the brackets exist
 		boolean isTag = this.value().charAt(from) == '<';
 
 		while (end < this.value().length() && !Character.isWhitespace(this.value().charAt(end))) {
@@ -387,5 +583,75 @@ public class FormattableMultilineTextField extends MultilineTextField {
 
 	public void setTextAlignment(TextJustify textAlignment) {
 		this.textAlignment = textAlignment;
+	}
+
+	public void undo() {
+		this.saveActiveActions();
+		this.textUndoHistory.undo(this);
+		this.onUndoRedoStatusUpdate();
+	}
+
+	public boolean canUndo() {
+		return this.textUndoHistory.hasUndo() || !this.activeActions.isEmpty();
+	}
+
+	public void redo() {
+		this.saveActiveActions();
+		this.textUndoHistory.redo(this);
+		this.onUndoRedoStatusUpdate();
+	}
+
+	public boolean canRedo() {
+		return this.textUndoHistory.hasRedo() && this.activeActions.isEmpty();
+	}
+
+	public void tick() {
+		this.ticksSinceActiveActionUpdate++;
+
+		if (this.ticksSinceActiveActionUpdate == 40) {
+			this.saveActiveActions();
+		}
+	}
+
+	public boolean isGroupingTrackedInputs() {
+		return this.groupingTrackedInputs;
+	}
+
+	public void startGroupingTrackedInputs() {
+		this.saveActiveActions();
+		this.groupingTrackedInputs = true;
+	}
+
+	public void finishGroupingTrackedInputs() {
+		this.groupingTrackedInputs = false;
+		this.saveActiveActions();
+	}
+
+	public void onUndoRedoStatusUpdate() {
+		if (this.undoRedoButtons != null) {
+			this.undoRedoButtons.setUndoActive(this.canUndo());
+			this.undoRedoButtons.setRedoActive(this.canRedo());
+		}
+	}
+
+	public boolean shouldTrackInputs() {
+		return this.trackingInputs;
+	}
+
+	public void setTrackingInputs(boolean tracking) {
+		this.trackingInputs = tracking;
+	}
+
+	public void setUndoHistory(TextUndoHistory history) {
+		this.textUndoHistory = history;
+	}
+
+	public TextUndoHistory getTextUndoHistory() {
+		return this.textUndoHistory;
+	}
+
+	public void setUndoRedoButtons(@Nullable UndoRedoButtonsWidget undoRedoButtons) {
+		this.undoRedoButtons = undoRedoButtons;
+		this.onUndoRedoStatusUpdate();
 	}
 }
